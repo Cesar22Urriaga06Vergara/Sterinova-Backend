@@ -45,13 +45,13 @@ export class PlantaService {
     private readonly auditoriaService: AuditoriaService,
   ) {}
 
-  async autorizarReproceso(id: number, dto: AutorizarReprocesoDto, usuarioId: number, access?: PermissionContext) {
+  async autorizarReproceso(id: number, dto: AutorizarReprocesoDto, usuarioId: number, access: PermissionContext) {
     const motivo = dto.motivo?.trim();
     if (!motivo) throw new BadRequestException('Documente el motivo del reproceso');
     return this.dataSource.transaction(async (manager) => {
       const repository = manager.getRepository(CicloEsterilizacion);
       const cycle = await repository.findOne({
-        where: access ? resourceWhere<CicloEsterilizacion>(access, { id }, 'operador_id') : { id },
+        where: resourceWhere<CicloEsterilizacion>(access, { id }, 'operador_id'),
         lock: { mode: 'pessimistic_write' },
       });
       if (!cycle) throw new NotFoundException(`Ciclo #${id} no encontrado`);
@@ -74,9 +74,9 @@ export class PlantaService {
     });
   }
 
-  findOrdenesEnPlanta(access?: PermissionContext): Promise<OrdenServicio[]> {
+  findOrdenesEnPlanta(access: PermissionContext): Promise<OrdenServicio[]> {
     return this.dataSource.getRepository(OrdenServicio).find({
-      where: access ? resourceWhere<OrdenServicio>(access, {estado: EstadoOrdenServicio.EN_PLANTA}) : { estado: EstadoOrdenServicio.EN_PLANTA },
+      where: resourceWhere<OrdenServicio>(access, {estado: EstadoOrdenServicio.EN_PLANTA}),
       relations: {
         cotizacion: { cliente: true },
         materiales: true,
@@ -92,9 +92,9 @@ export class PlantaService {
     });
   }
 
-  findCiclos(access?: PermissionContext): Promise<CicloEsterilizacion[]> {
+  findCiclos(access: PermissionContext): Promise<CicloEsterilizacion[]> {
     return this.dataSource.getRepository(CicloEsterilizacion).find({
-      ...(access ? {where: resourceWhere<CicloEsterilizacion>(access, {}, 'operador_id')} : {}),
+      where: resourceWhere<CicloEsterilizacion>(access, {}, 'operador_id'),
       relations: {
         orden: { cotizacion: { cliente: true }, materiales: true },
         operador: true,
@@ -124,13 +124,13 @@ export class PlantaService {
 
   createCiclo(
     dto: CreateCicloDto,
-    operadorId: number, access?: PermissionContext): Promise<CicloEsterilizacion> {
+    operadorId: number, access: PermissionContext): Promise<CicloEsterilizacion> {
     return this.dataSource.transaction(async (manager) => {
       const ordenesRepository = manager.getRepository(OrdenServicio);
       const usersRepository = manager.getRepository(User);
       const ciclosRepository = manager.getRepository(CicloEsterilizacion);
       const orden = await ordenesRepository.findOne({
-        where: access ? resourceWhere<OrdenServicio>(access, {id: dto.orden_id}) : { id: dto.orden_id },
+        where: resourceWhere<OrdenServicio>(access, {id: dto.orden_id}),
         lock: { mode: 'pessimistic_write' },
       });
 
@@ -320,7 +320,7 @@ export class PlantaService {
       const ciclo = ciclosRepository.create({
         ...cicloDto,
         ciclo_correccion_de_id: correccionDeId,
-        scope_id: access ? creationScope(access, orden.scope_id) : orden.scope_id,
+        scope_id: creationScope(access, orden.scope_id),
         protocolo_version_id: protocolo.id,
         tiempo_secado:
           dto.tiempo_secado == null ? null : String(dto.tiempo_secado),

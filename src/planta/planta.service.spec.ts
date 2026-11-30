@@ -10,6 +10,13 @@ import { CicloEsterilizacion } from './entities/ciclo-esterilizacion.entity.js';
 import { CreateCicloDto } from './dto/create-ciclo.dto.js';
 import { PlantaService } from './planta.service.js';
 import { CicloMaterialProcesado } from './entities/ciclo-material-procesado.entity.js';
+import type { PermissionContext as ServicePermissionContext } from '../rbac/rbac-authorization.service.js';
+
+const serviceAccess: ServicePermissionContext = {
+  permission: 'fixture',
+  policy: { userId: 1, scopeIds: [2], ownScopeIds: [] },
+  resourceScopeIds: [2],
+};
 
 describe('PlantaService', () => {
   const createService = () => {
@@ -100,7 +107,7 @@ describe('PlantaService', () => {
       control_quimico: 'Cambio de color',
     };
 
-    const result = await service.createCiclo(dto, 8);
+    const result = await service.createCiclo(dto, 8, serviceAccess);
 
     expect(result.id).toBe(34);
     expect(result.estado).toBe('PENDIENTE_CALIDAD');
@@ -155,7 +162,7 @@ describe('PlantaService', () => {
       control_quimico: 'Cambio de color',
     };
 
-    const result = await service.createCiclo(dto, 8);
+    const result = await service.createCiclo(dto, 8, serviceAccess);
 
     expect(result.id).toBe(34);
     expect(orden.estado).toBe(EstadoOrdenServicio.PROCESADO);
@@ -186,7 +193,7 @@ describe('PlantaService', () => {
       tiempo_aireacion: 30,
       control_biologico: 'Negativo',
       control_quimico: 'Cambio de color',
-    }, 8);
+    }, 8, serviceAccess);
     expect(orden.estado).toBe(EstadoOrdenServicio.PROCESADO);
     expect(manager.query).not.toHaveBeenCalled();
   });
@@ -209,7 +216,7 @@ describe('PlantaService', () => {
       tiempo_aireacion: 30,
       control_biologico: 'Negativo',
       control_quimico: 'Cambio de color',
-    }, 8);
+    }, 8, serviceAccess);
     expect(ciclosRepository.save).toHaveBeenCalledWith(expect.objectContaining({ ciclo_correccion_de_id: 33 }));
   });
 
@@ -228,7 +235,7 @@ describe('PlantaService', () => {
       tiempo_exposicion: 120,
       control_biologico: 'Negativo',
       control_quimico: 'Cambio de color',
-    }, 8)).rejects.toThrow(/Calidad y Planta/);
+    }, 8, serviceAccess)).rejects.toThrow(/Calidad y Planta/);
     expect(ciclosRepository.save).not.toHaveBeenCalled();
   });
 
@@ -256,7 +263,7 @@ describe('PlantaService', () => {
           control_biologico: 'Negativo',
           control_quimico: 'Cambio de color',
         },
-        8,
+        8, serviceAccess,
       ),
     ).rejects.toThrow(/no queda cantidad pendiente/i);
 
@@ -266,11 +273,11 @@ describe('PlantaService', () => {
   it('returns only orders currently in EN_PLANTA', async () => {
     const { service, ordenesRepository } = createService();
 
-    await service.findOrdenesEnPlanta();
+    await service.findOrdenesEnPlanta(serviceAccess);
 
     expect(ordenesRepository.find).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { estado: EstadoOrdenServicio.EN_PLANTA },
+        where: [{ estado: EstadoOrdenServicio.EN_PLANTA, scope_id: expect.anything() }],
       }),
     );
   });
@@ -278,7 +285,7 @@ describe('PlantaService', () => {
   it('lists cycles with their associated order and operator', async () => {
     const { service, ciclosRepository } = createService();
 
-    await service.findCiclos();
+    await service.findCiclos(serviceAccess);
 
     expect(ciclosRepository.find).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -293,7 +300,7 @@ describe('PlantaService', () => {
   it('never selects commercial quote amounts for Planta operators', async () => {
     const { service, ordenesRepository } = createService();
 
-    await service.findOrdenesEnPlanta();
+    await service.findOrdenesEnPlanta(serviceAccess);
 
     const options = ordenesRepository.find.mock.calls[0][0];
     const cotizacion = options.select.cotizacion;
@@ -316,7 +323,7 @@ describe('PlantaService', () => {
   it('never selects commercial quote amounts when listing cycles', async () => {
     const { service, ciclosRepository } = createService();
 
-    await service.findCiclos();
+    await service.findCiclos(serviceAccess);
 
     const options = ciclosRepository.find.mock.calls[0][0];
     const cotizacion = options.select.orden.cotizacion;
@@ -350,7 +357,7 @@ describe('PlantaService', () => {
           control_biologico: 'Negativo',
           control_quimico: 'Cambio de color',
         },
-        8,
+        8, serviceAccess,
       ),
     ).rejects.toThrow('Solo se pueden registrar ciclos para órdenes EN_PLANTA');
 
@@ -376,7 +383,7 @@ describe('PlantaService', () => {
           control_biologico: 'Negativo',
           control_quimico: 'Cambio de color',
         },
-        8,
+        8, serviceAccess,
       ),
     ).rejects.toThrow('La cantidad procesada no puede superar la cantidad recibida');
 

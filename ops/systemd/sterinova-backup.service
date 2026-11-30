@@ -2,6 +2,7 @@
 Description=Respaldo diario cifrado de Sterinova
 Wants=network-online.target
 After=network-online.target
+OnFailure=sterinova-backup-failure.service
 
 [Service]
 Type=oneshot

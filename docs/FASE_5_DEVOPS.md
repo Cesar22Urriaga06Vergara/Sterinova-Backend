@@ -20,6 +20,8 @@ Referencias de operación: [Railway Healthchecks](https://docs.railway.com/deplo
 
 ## Respaldo diario y recuperación
 
+Instalar también `sterinova-backup-failure.service`. Incluir el journal de ambas unidades (`sterinova-backup.service` y `sterinova-backup-failure.service`) con `job="sterinova-backup"`. Si systemd marca el respaldo como fallido, incluso por error de arranque o timeout, la segunda unidad emite `STERINOVA_BACKUP_UNIT_FAILED`. Loki evalúa esta señal cada minuto, sin esperar la alerta de 26 horas. Validar en staging el recorrido hasta Alertmanager con un fallo de arranque y un timeout simulados.
+
 Ejecutar el timer a las 02:00 de Bogotá desde un trabajador Linux privado con acceso a MariaDB y al destino de objetos. Instalar Node 22, cliente MariaDB compatible, age y AWS CLI. Provisionar cuenta de servicio, permisos de lectura necesarios para tabla, vistas, triggers, rutinas y eventos, y TLS verificado si la conexión cruza una red. Configurar en `/etc/sterinova/backup.env`:
 
 | Variable | Contenido |

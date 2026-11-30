@@ -25,6 +25,12 @@ function serviceWith(repository: Record<string, unknown>, pdfGenerator = {}) {
 }
 
 describe('CertificadosService scope isolation', () => {
+  it('rejects a missing context before listing certificates', () => {
+    const repository = { find: vi.fn() };
+    expect(() => serviceWith(repository).findAll(undefined as never)).toThrow(ForbiddenException);
+    expect(repository.find).not.toHaveBeenCalled();
+  });
+
   it('filters certificate detail by the scope of its cycle', async () => {
     const repository = {
       findOne: vi.fn(async () => ({ id: 8, ciclo_id: 3 })),

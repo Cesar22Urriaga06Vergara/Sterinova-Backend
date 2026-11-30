@@ -10,7 +10,7 @@ groups:
         annotations:
           summary: 'Sterinova API: al menos cinco respuestas 5xx en cinco minutos'
       - alert: SterinovaBackupFailed
-        expr: 'sum(count_over_time({job="sterinova-backup"} |= "Falló el respaldo diario" [15m])) > 0'
+        expr: 'sum(count_over_time({job="sterinova-backup"} |~ "Falló el respaldo diario|STERINOVA_BACKUP_UNIT_FAILED" [15m])) > 0'
         labels:
           severity: critical
         annotations:

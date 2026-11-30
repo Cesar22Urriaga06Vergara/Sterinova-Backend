@@ -48,7 +48,6 @@ import { GerenciaModule } from './gerencia/gerencia.module.js';
           req: (request) => ({
             id: request.id,
             method: request.method,
-            url: request.url?.split('?')[0],
           }),
           res: (response) => ({ statusCode: response.statusCode }),
         },

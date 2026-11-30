@@ -8,6 +8,13 @@ import { LogisticaService } from '../src/logistica/logistica.service.js';
 import { OrdenServicio } from '../src/ordenes-servicio/entities/orden-servicio.entity.js';
 import { Cotizacion } from '../src/cotizaciones/entities/cotizacion.entity.js';
 import { OrdenServicioMaterial } from '../src/ordenes-servicio/entities/orden-servicio-material.entity.js';
+import type { PermissionContext as ServicePermissionContext } from '../src/rbac/rbac-authorization.service.js';
+
+const serviceAccess: ServicePermissionContext = {
+  permission: 'fixture',
+  policy: { userId: 1, scopeIds: [1], ownScopeIds: [] },
+  resourceScopeIds: [1],
+};
 
 describe('Hito 4 on disposable MariaDB', () => {
   let admin: Connection;
@@ -117,6 +124,7 @@ describe('Hito 4 on disposable MariaDB', () => {
         await source.query(`SELECT ${columns} FROM ${tables[i]} ORDER BY id`),
       ).toEqual(before[i]);
     }
+    await source.query('UPDATE cotizaciones SET scope_id=1 WHERE id BETWEEN 3 AND 18');
     service = new LogisticaService(
       source.getRepository(OrdenServicio),
       source.getRepository(Cotizacion),
@@ -287,7 +295,7 @@ describe('Hito 4 on disposable MariaDB', () => {
         service.createOrden({
           cotizacion_id: i + 3,
           fecha_programada: '2026-11-09',
-        }),
+        }, 1, serviceAccess),
       ),
     );
     expect(orders.map((o) => o.consecutivo).sort()).toEqual(
@@ -311,7 +319,7 @@ describe('Hito 4 on disposable MariaDB', () => {
           service.createOrden({
             cotizacion_id: id,
             fecha_programada: '2040-06-01',
-          }),
+          }, 1, serviceAccess),
         ),
       );
       expect(new Set(orders.map((o) => o.consecutivo)).size).toBe(4);
@@ -332,7 +340,7 @@ describe('Hito 4 on disposable MariaDB', () => {
         service.createOrden({
           cotizacion_id: 15,
           fecha_programada: '2026-11-09',
-        }),
+        }, 1, serviceAccess),
       ),
     );
     expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
@@ -352,7 +360,7 @@ describe('Hito 4 on disposable MariaDB', () => {
         cotizacion_id: 16,
         fecha_programada: '2026-11-09',
         vehiculo_placa: 'x'.repeat(60),
-      }),
+      }, 1, serviceAccess),
     ).rejects.toThrow();
     expect(
       await source.query(
@@ -372,7 +380,7 @@ describe('Hito 4 on disposable MariaDB', () => {
         service.createOrden({
           cotizacion_id: id,
           fecha_programada: '2026-11-09',
-        }),
+        }, 1, serviceAccess),
       ),
     );
     expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);

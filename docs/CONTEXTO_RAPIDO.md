@@ -25,10 +25,10 @@ Los estados `Borrador` de cotizaciones y `BORRADOR` de versiones de formatos doc
 ## Documentación activa
 
 - Punto de entrada: `docs/FUENTES_VIGENTES.md`; índice: `docs/FUENTES_VIGENTES.md`.
-- Reglas: `docs/REQUISITOS_Y_REGLAS.md`; estado y decisiones técnicas: `docs/ARQUITECTURA_Y_CONTRATOS.md` y `docs/arquitectura/adr/`.
-- Persistencia: `docs/base-de-datos/`; operación: `docs/OPERACION_Y_CALIDAD.md`; calidad: `docs/OPERACION_Y_CALIDAD.md`.
+- Consulta [Requisitos y reglas](REQUISITOS_Y_REGLAS.md) y [Arquitectura y contratos](ARQUITECTURA_Y_CONTRATOS.md) para el estado y las decisiones técnicas. Las rutas históricas `docs/arquitectura/adr/` y `docs/base-de-datos/` están ausentes del árbol vigente.
+- Para persistencia, consulta [Esquema y migraciones](ARQUITECTURA_Y_CONTRATOS.md#esquema-y-migraciones). Para procedimientos y pruebas, consulta [Operación y calidad](OPERACION_Y_CALIDAD.md).
 - Los inventarios de auditoría y planes fechados se conservan como antecedentes en el historial de Git.
 
 ## Cómo localizar un cambio
 
-Consulta primero [Fuentes vigentes](FUENTES_VIGENTES.md), ubica el dominio aquí y limita búsquedas a esa ruta y extensión. Si la tarea afecta el Frontend, usa su `docs/FUENTES_VIGENTES.md`. Sigue una llamada hacia sus dependencias directas; no abras todo el histórico, todas las pruebas ni el frontend si la tarea no lo requiere. Los formatos institucionales en `docs/ejemplos-formatos/` son solo referencias por tarea: no leas ni copies su contenido al contexto general.
+Consulta primero [Fuentes vigentes](FUENTES_VIGENTES.md), ubica el dominio aquí y limita búsquedas a esa ruta y extensión. Si la tarea afecta el Frontend, usa su `docs/FUENTES_VIGENTES.md`. Sigue una llamada hacia sus dependencias directas; no abras todo el histórico, todas las pruebas ni el frontend si la tarea no lo requiere. Si el entorno contiene la carpeta local `docs/ejemplos-formatos/`, consulta sus formatos solo cuando la tarea los requiera. La carpeta está excluida de Git.

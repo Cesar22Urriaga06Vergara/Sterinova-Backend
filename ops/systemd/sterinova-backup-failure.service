@@ -1,0 +1,8 @@
+[Unit]
+Description=Notificación de fallo del respaldo de Sterinova
+
+[Service]
+Type=oneshot
+DynamicUser=true
+ExecStart=/usr/bin/echo STERINOVA_BACKUP_UNIT_FAILED
+StandardOutput=journal

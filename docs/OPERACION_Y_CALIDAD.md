@@ -63,7 +63,7 @@ Si se rechaza, adjuntar el PDF, la versión Word utilizada y capturas de las pá
 
 ### Invariantes visibles
 
-> **Fuente canónica:** la definición de entidades y columnas está en [esquema y migraciones](./ARQUITECTURA_Y_CONTRATOS.md#doc-base-de-datos-esquema-y-migraciones). Este documento resume solo invariantes de negocio observadas.
+> **Fuente canónica:** la definición de entidades y columnas está en [esquema y migraciones](ARQUITECTURA_Y_CONTRATOS.md#esquema-y-migraciones). Este documento resume solo invariantes de negocio observadas.
 
 - Clientes: `nit` único; una cotización y ciertas asignaciones restringen el borrado relacionado.
 - Cotización: consecutivo único; una orden de servicio por cotización; el servicio impide eliminar cotizaciones emitidas.
@@ -181,7 +181,7 @@ Evidencia: entidades bajo `src/**/entities/`, servicios de `src/calidad/`, `src/
 
 El backend contiene especificaciones `*.spec.ts` en módulos y migraciones y `test/app.e2e-spec.ts`. Las áreas incluyen auth/guards, Calidad, certificados, clientes, cotizaciones, migraciones, formatos, PDF, Planta, sellos, usuarios y controlador raíz.
 
-En frontend existen cuatro pruebas `.mjs` puntuales y no hay script `test` en `package.json`. El detalle por repositorio está en [pruebas frontend](./DESARROLLO_Y_CALIDAD.md#doc-calidad-y-pruebas-pruebas-frontend); esta página es la fuente canónica del inventario y estado general de verificación de pruebas de ambos repositorios.
+En Frontend, `npm test` ejecuta las pruebas Node de `tests/*.test.mjs`. Los comandos y el alcance de las pruebas de esa aplicación están en la [guía de desarrollo y calidad de Frontend](../../SterinovaFrontend/docs/DESARROLLO_Y_CALIDAD.md#verificación). El inventario de esta página recoge la evidencia histórica de ambos repositorios.
 
 La auditoría inventarió los archivos; no ejecutó pruebas, lint ni build.
 
@@ -326,7 +326,7 @@ Para aprovisionar el primer Admin, inyecta temporalmente `ADMIN_NAME`, `ADMIN_EM
 - `npm run test:e2e`: ejecuta pruebas end to end.
 - `npm run migration:show`: compila y muestra migraciones pendientes/aplicadas en la base configurada.
 
-Consulta el [índice], la [arquitectura y seguridad](./ARQUITECTURA_Y_CONTRATOS.md#doc-arquitectura-arquitectura-y-stack) y el [esquema y migraciones](./ARQUITECTURA_Y_CONTRATOS.md#doc-base-de-datos-esquema-y-migraciones).
+Consulta el [índice](FUENTES_VIGENTES.md), la [arquitectura del ERP](ARQUITECTURA_Y_CONTRATOS.md#erp-y-mes) y el [esquema y migraciones](ARQUITECTURA_Y_CONTRATOS.md#esquema-y-migraciones).
 
 <a id="doc-manuales-runbook-incidentes"></a>
 

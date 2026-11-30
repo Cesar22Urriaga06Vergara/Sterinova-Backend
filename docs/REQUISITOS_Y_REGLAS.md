@@ -623,7 +623,7 @@ Conservados el 11 de noviembre de 2026 desde el frontend. Las respuestas oficial
 
 Consolidación: 10 de noviembre de 2026. Requisitos al 9 de noviembre; no acredita implementación.
 
-Se reúnen íntegramente las ocho reglas del frontend, preservando decisiones, propuestas y pendientes. Las reglas oficiales se mantienen en este documento desde el 11 de noviembre de 2026. Los cuestionarios originales se conservan en cuestionarios-origen.md. Una propuesta no se convierte en decisión confirmada por consolidarla. Diseño objetivo: [roles y permisos](./ARQUITECTURA_Y_CONTRATOS.md#doc-arquitectura-roles-y-permisos).
+Se reúnen íntegramente las ocho reglas del frontend, preservando decisiones, propuestas y pendientes. Las reglas oficiales se mantienen en este documento desde el 11 de noviembre de 2026. Los cuestionarios originales se conservan en cuestionarios-origen.md. Una propuesta no se convierte en decisión confirmada por consolidarla. Diseño objetivo: [roles y permisos](ARQUITECTURA_Y_CONTRATOS.md#seguridad-de-datos-y-límites-http).
 
 
 <a id="modulo-1"></a>

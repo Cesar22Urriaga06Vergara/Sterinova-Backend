@@ -81,3 +81,19 @@ __pycache__/
 /playwright/.auth/
 /playwright/.cache/
 /blob-report/
+
+# Local credentials and generated artifacts
+id_rsa
+id_ed25519
+*.ppk
+.aws/credentials
+.npmrc
+.pypirc
+token.json
+tokens.json
+credentials.json
+service-account.json
+*.sqlite.gz
+dist/
+/public/*.map
+.envrc

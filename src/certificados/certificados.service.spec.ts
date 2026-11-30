@@ -6,6 +6,13 @@ import { CertificadoEsterilizacion } from './entities/certificado-esterilizacion
 import { SecuenciaConsecutivos } from '../documentos/entities/secuencia-consecutivos.entity.js';
 import { CertificadosService } from './certificados.service.js';
 import { User } from '../users/entities/user.entity.js';
+import type { PermissionContext as ServicePermissionContext } from '../rbac/rbac-authorization.service.js';
+
+const serviceAccess: ServicePermissionContext = {
+  permission: 'fixture',
+  policy: { userId: 1, scopeIds: [2], ownScopeIds: [] },
+  resourceScopeIds: [2],
+};
 
 describe('CertificadosService', () => {
   const createService = (ultimoValor = '0') => {
@@ -174,7 +181,7 @@ describe('CertificadosService', () => {
       pdfGenerator as never,
     );
 
-    const result = await service.ensurePdfCurrent(8);
+    const result = await service.ensurePdfCurrent(8, serviceAccess);
 
     expect(pdfGenerator.generate).toHaveBeenCalledWith(
       certificate.snapshot_datos,

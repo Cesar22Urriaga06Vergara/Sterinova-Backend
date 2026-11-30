@@ -2,6 +2,13 @@ import { ConflictException } from '@nestjs/common';
 import { LogisticaService } from './logistica.service.js';
 import { EstadoCotizacion } from '../cotizaciones/entities/estado-cotizacion.enum.js';
 import type { PermissionContext } from '../rbac/rbac-authorization.service.js';
+import type { PermissionContext as ServicePermissionContext } from '../rbac/rbac-authorization.service.js';
+
+const serviceAccess: ServicePermissionContext = {
+  permission: 'fixture',
+  policy: { userId: 1, scopeIds: [2], ownScopeIds: [] },
+  resourceScopeIds: [2],
+};
 
 type RepositoryMock = Record<string, unknown>;
 
@@ -54,15 +61,10 @@ function managerWith(assigned: Array<{ item_id: number; cantidad: number }>) {
   let savedOrder: Record<string, unknown> | null = null;
   const orders = {
     findOne: vi.fn(
-      async (options?: { where?: { id?: number; cotizacion_id?: number } }) => {
-        if (
-          options?.where?.id !== undefined &&
-          savedOrder &&
-          savedOrder.id === options.where.id
-        )
-          return savedOrder;
-        return null;
-      },
+      async (options: { where: { id?: number }[] }) =>
+        options.where.some(({ id }) => id !== undefined && id === savedOrder?.id)
+          ? savedOrder
+          : null,
     ),
     find: vi.fn(async () => []),
     save: vi.fn(async (value: Record<string, unknown>) => {
@@ -118,7 +120,7 @@ describe('LogisticaService multiple orders per quote', () => {
           { cotizacion_item_id: 5, descripcion: 'Bata', cantidad: 30 },
         ],
       },
-      42,
+      42, serviceAccess,
     );
 
     expect(orders.save).toHaveBeenCalled();
@@ -140,7 +142,7 @@ describe('LogisticaService multiple orders per quote', () => {
             { cotizacion_item_id: 5, descripcion: 'Bata', cantidad: 30 },
           ],
         },
-        42,
+        42, serviceAccess,
       ),
     ).rejects.toBeInstanceOf(ConflictException);
     expect(orders.save).not.toHaveBeenCalled();

@@ -9,6 +9,13 @@ import { CreateOrdenDto } from './dto/create-orden.dto.js';
 import { LogisticaService } from './logistica.service.js';
 import { OrdenServicio } from '../ordenes-servicio/entities/orden-servicio.entity.js';
 import { EstadoCotizacion } from '../cotizaciones/entities/estado-cotizacion.enum.js';
+import type { PermissionContext as ServicePermissionContext } from '../rbac/rbac-authorization.service.js';
+
+const serviceAccess: ServicePermissionContext = {
+  permission: 'fixture',
+  policy: { userId: 1, scopeIds: [2], ownScopeIds: [] },
+  resourceScopeIds: [2],
+};
 
 @Controller('logistica/ordenes')
 class ContractController {
@@ -70,7 +77,7 @@ describe('fecha_programada: contrato DATE', () => {
       service.createOrden({
         cotizacion_id: 1,
         fecha_programada: fecha as string,
-      }),
+      }, 1, serviceAccess),
     ).rejects.toMatchObject({ status: 400 });
     expect(source.transaction).not.toHaveBeenCalled();
   });
@@ -116,7 +123,7 @@ describe('fecha_programada: contrato DATE', () => {
       cotizacion_id: 1,
       fecha_programada: fecha,
       orden_compra_cliente: 'OC-2026-0001',
-    });
+    }, 1, serviceAccess);
     expect(orders.save).toHaveBeenCalledWith(
       expect.objectContaining({ fecha_programada: fecha }),
     );

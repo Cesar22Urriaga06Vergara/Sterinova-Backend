@@ -1,5 +1,12 @@
 import { LogisticaService } from './logistica.service.js';
 import { EstadoCotizacion } from '../cotizaciones/entities/estado-cotizacion.enum.js';
+import type { PermissionContext as ServicePermissionContext } from '../rbac/rbac-authorization.service.js';
+
+const serviceAccess: ServicePermissionContext = {
+  permission: 'fixture',
+  policy: { userId: 1, scopeIds: [2], ownScopeIds: [] },
+  resourceScopeIds: [2],
+};
 
 it('rechaza una OS agotada antes de guardar, dentro de la transacción', async () => {
   const orders = {
@@ -35,7 +42,7 @@ it('rechaza una OS agotada antes de guardar, dentro de la transacción', async (
     } as never,
   );
   await expect(
-    service.createOrden({ cotizacion_id: 1, fecha_programada: '2026-11-09', orden_compra_cliente: 'OC-2026-0001' }),
+    service.createOrden({ cotizacion_id: 1, fecha_programada: '2026-11-09', orden_compra_cliente: 'OC-2026-0001' }, 1, serviceAccess),
   ).rejects.toMatchObject({ response: { code: 'CONSECUTIVO_AGOTADO' } });
   expect(source.transaction).toHaveBeenCalled();
   expect(orders.save).not.toHaveBeenCalled();
@@ -99,7 +106,7 @@ it('audits quantity discrepancies when creating a logistics order', async () => 
         { cotizacion_item_id: 5, descripcion: 'Bata', cantidad: 3 },
       ],
     },
-    42,
+    42, serviceAccess,
   );
 
   expect(auditoriaService.create).toHaveBeenCalledWith(

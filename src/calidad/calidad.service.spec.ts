@@ -4,6 +4,13 @@ import { CertificadosService } from '../certificados/certificados.service.js';
 import { CicloEsterilizacion, EstadoCicloEsterilizacion } from '../planta/entities/ciclo-esterilizacion.entity.js';
 import { AuthService } from '../auth/auth.service.js';
 import { CalidadService } from './calidad.service.js';
+import type { PermissionContext as ServicePermissionContext } from '../rbac/rbac-authorization.service.js';
+
+const serviceAccess: ServicePermissionContext = {
+  permission: 'fixture',
+  policy: { userId: 1, scopeIds: [2], ownScopeIds: [] },
+  resourceScopeIds: [2],
+};
 
 describe('CalidadService', () => {
   const createService = (overrides?: {
@@ -61,7 +68,7 @@ describe('CalidadService', () => {
   it('issues a certificate and approves the cycle after password confirmation', async () => {
     const { service, cycle, cycleRepository, certificadosService, certificate, auditoriaService } = createService();
 
-    const result = await service.aprobar({ ciclo_id: 12, password: 'calidad-pass' }, 7);
+    const result = await service.aprobar({ ciclo_id: 12, password: 'calidad-pass' }, 7, serviceAccess);
 
     expect(result).toBe(certificate);
     expect(certificadosService.emitirDesdeCiclo).toHaveBeenCalledWith(
@@ -85,7 +92,7 @@ describe('CalidadService', () => {
     await service.aprobar(
       { ciclo_id: 12, password: 'calidad-pass' },
       7,
-      undefined,
+      serviceAccess,
       '203.0.113.45',
       'Analista de Calidad',
     );
@@ -101,7 +108,7 @@ describe('CalidadService', () => {
     await service.rechazar(
       { ciclo_id: 12, motivo: 'Revisar parámetro' },
       7,
-      undefined,
+      serviceAccess,
       '203.0.113.46',
       'Analista de Calidad',
     );
@@ -115,7 +122,7 @@ describe('CalidadService', () => {
     const { service, dataSource } = createService({ passwordValid: false });
 
     await expect(
-      service.aprobar({ ciclo_id: 12, password: 'wrong' }, 7),
+      service.aprobar({ ciclo_id: 12, password: 'wrong' }, 7, serviceAccess),
     ).rejects.toBeInstanceOf(ForbiddenException);
     expect(dataSource.transaction).not.toHaveBeenCalled();
   });
@@ -126,7 +133,7 @@ describe('CalidadService', () => {
     });
 
     await expect(
-      service.aprobar({ ciclo_id: 12, password: 'calidad-pass' }, 7),
+      service.aprobar({ ciclo_id: 12, password: 'calidad-pass' }, 7, serviceAccess),
     ).rejects.toBeInstanceOf(BadRequestException);
     expect(certificadosService.emitirDesdeCiclo).not.toHaveBeenCalled();
   });
@@ -134,7 +141,7 @@ describe('CalidadService', () => {
   it('stores a trimmed rejection reason and reviewer identity', async () => {
     const { service, cycle, cycleRepository } = createService();
 
-    await service.rechazar({ ciclo_id: 12, motivo: '  Revisar parámetro  ' }, 7);
+    await service.rechazar({ ciclo_id: 12, motivo: '  Revisar parámetro  ' }, 7, serviceAccess);
 
     expect(cycle.estado).toBe(EstadoCicloEsterilizacion.RECHAZADO);
     expect(cycle.motivo_rechazo).toBe('Revisar parámetro');
@@ -146,7 +153,7 @@ describe('CalidadService', () => {
     const { service, pdfGenerator } = createService({ cycleSaveFails: true });
 
     await expect(
-      service.aprobar({ ciclo_id: 12, password: 'calidad-pass' }, 7),
+      service.aprobar({ ciclo_id: 12, password: 'calidad-pass' }, 7, serviceAccess),
     ).rejects.toThrow('commit path failure');
     expect(pdfGenerator.remove).toHaveBeenCalledWith('certificados/001.pdf');
   });

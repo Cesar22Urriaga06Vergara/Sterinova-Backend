@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Header,
   Param,
   ParseIntPipe,
   Post,
@@ -29,12 +30,14 @@ export class GerenciaAdministradoresController {
   ) {}
 
   @Get('catalogo')
+  @Header('Cache-Control', 'private, no-store')
   @RequirePermission('gerencia.administradores.gestionar')
   catalogo(@Req() request: RbacRequest) {
     return this.administrators.catalogo(request.rbac);
   }
 
   @Get()
+  @Header('Cache-Control', 'private, no-store')
   @RequirePermission('gerencia.administradores.gestionar')
   listar(@Req() request: RbacRequest) {
     return this.administrators.listar(request.rbac);

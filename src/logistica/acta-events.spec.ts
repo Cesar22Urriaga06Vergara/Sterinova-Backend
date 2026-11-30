@@ -1,6 +1,13 @@
 import { BadRequestException, ConflictException } from '@nestjs/common';
 import { EstadoOrdenServicio } from '../ordenes-servicio/entities/estado-orden.enum.js';
 import { LogisticaService } from './logistica.service.js';
+import type { PermissionContext as ServicePermissionContext } from '../rbac/rbac-authorization.service.js';
+
+const serviceAccess: ServicePermissionContext = {
+  permission: 'fixture',
+  policy: { userId: 1, scopeIds: [2], ownScopeIds: [] },
+  resourceScopeIds: [2],
+};
 
 function eventService() {
   const order = {
@@ -72,13 +79,13 @@ describe('Acta service events', () => {
     }]) };
     const dataSource = { getRepository: vi.fn(() => cycles) };
     const service = new LogisticaService(orders as never, {} as never, dataSource as never, {} as never, {} as never);
-    expect((await service.findAll())[0].reproceso_disponible).toBe(false);
+    expect((await service.findAll(serviceAccess))[0].reproceso_disponible).toBe(false);
     cycles.find.mockResolvedValueOnce([{
       id: 31, orden_id: 7, estado: 'RECHAZADO',
       reproceso_calidad_autorizado_por_id: 17,
       reproceso_planta_autorizado_por_id: 18,
     }]);
-    expect((await service.findAll())[0].reproceso_disponible).toBe(true);
+    expect((await service.findAll(serviceAccess))[0].reproceso_disponible).toBe(true);
   });
 
   it('reabre una orden procesada con ciclo rechazado y registra el reproceso', async () => {
@@ -96,7 +103,7 @@ describe('Acta service events', () => {
           { material_id: 22, cantidad: 8, cajas: 1 },
         ],
       },
-    }, 42);
+    }, 42, serviceAccess);
     expect(order.estado).toBe(EstadoOrdenServicio.EN_PLANTA);
     expect(eventsRepository.save).toHaveBeenCalledWith(expect.objectContaining({ tipo: 'REPROCESO' }));
   });
@@ -111,7 +118,7 @@ describe('Acta service events', () => {
         { material_id: 21, cantidad: 12 },
         { material_id: 22, cantidad: 8 },
       ] },
-    }, 42)).rejects.toBeInstanceOf(ConflictException);
+    }, 42, serviceAccess)).rejects.toBeInstanceOf(ConflictException);
     expect(order.estado).toBe(EstadoOrdenServicio.PROCESADO);
   });
 
@@ -128,7 +135,7 @@ describe('Acta service events', () => {
         { material_id: 21, cantidad: 12 },
         { material_id: 22, cantidad: 8 },
       ] },
-    }, 42)).rejects.toBeInstanceOf(ConflictException);
+    }, 42, serviceAccess)).rejects.toBeInstanceOf(ConflictException);
     expect(order.estado).toBe(EstadoOrdenServicio.PROCESADO);
   });
 
@@ -143,7 +150,7 @@ describe('Acta service events', () => {
         { material_id: 21, cantidad: 12 },
         { material_id: 22, cantidad: 8 },
       ] },
-    }, 42)).rejects.toBeInstanceOf(ConflictException);
+    }, 42, serviceAccess)).rejects.toBeInstanceOf(ConflictException);
     expect(order.estado).toBe(EstadoOrdenServicio.PROCESADO);
   });
 
@@ -156,7 +163,7 @@ describe('Acta service events', () => {
         { material_id: 21, cantidad: 11 },
         { material_id: 22, cantidad: 8 },
       ] },
-    }, 42)).rejects.toBeInstanceOf(ConflictException);
+    }, 42, serviceAccess)).rejects.toBeInstanceOf(ConflictException);
     expect(order.estado).toBe(EstadoOrdenServicio.PROCESADO);
   });
 
@@ -174,7 +181,7 @@ describe('Acta service events', () => {
         { material_id: 21, cantidad: 12 },
         { material_id: 22, cantidad: 8 },
       ] },
-    }, 42);
+    }, 42, serviceAccess);
     expect(order.estado).toBe(EstadoOrdenServicio.ENTREGADO);
   });
 
@@ -182,7 +189,7 @@ describe('Acta service events', () => {
     const { service, order } = eventService();
     order.estado = EstadoOrdenServicio.ENTREGADO;
     order.acta_fase = 2;
-    await expect(service.guardarFase2Acta(7, { version: 3 } as never, 42)).rejects.toBeInstanceOf(ConflictException);
+    await expect(service.guardarFase2Acta(7, { version: 3 } as never, 42, serviceAccess)).rejects.toBeInstanceOf(ConflictException);
   });
   it('records actual quantities and responsible people with the status transition', async () => {
     const { service, order, orderRepository, eventsRepository } =
@@ -201,7 +208,7 @@ describe('Acta service events', () => {
           ],
         },
       },
-      42,
+      42, serviceAccess,
     );
 
     expect(order.estado).toBe(EstadoOrdenServicio.RECOGIDO);
@@ -245,7 +252,7 @@ describe('Acta service events', () => {
             ],
           },
         },
-        42,
+        42, serviceAccess,
       ),
     ).rejects.toBeInstanceOf(ConflictException);
     expect(orderRepository.save).not.toHaveBeenCalled();
@@ -269,7 +276,7 @@ describe('Acta service events', () => {
           ],
         },
       },
-      42,
+      42, serviceAccess,
     );
 
     expect(order.estado).toBe(EstadoOrdenServicio.EN_PLANTA);
@@ -304,7 +311,7 @@ describe('Acta service events', () => {
             ],
           },
         },
-        42,
+        42, serviceAccess,
       ),
     ).rejects.toBeInstanceOf(ConflictException);
     expect(orderRepository.save).not.toHaveBeenCalled();
@@ -331,7 +338,7 @@ describe('Acta service events', () => {
             ],
           },
         },
-        42,
+        42, serviceAccess,
       ),
     ).rejects.toBeInstanceOf(ConflictException);
   });
@@ -354,7 +361,7 @@ describe('Acta service events', () => {
           ],
         },
       },
-      42,
+      42, serviceAccess,
     );
 
     expect(order.estado).toBe(EstadoOrdenServicio.ENTREGADO);
@@ -378,7 +385,7 @@ describe('Acta service events', () => {
           { material_id: 22, cantidad: 8, cajas: 1 },
         ],
       },
-    }, 42)).rejects.toBeInstanceOf(BadRequestException);
+    }, 42, serviceAccess)).rejects.toBeInstanceOf(BadRequestException);
     expect(order.estado).toBe(EstadoOrdenServicio.PROCESADO);
     expect(orderRepository.save).not.toHaveBeenCalled();
     expect(eventsRepository.save).not.toHaveBeenCalled();
@@ -397,7 +404,7 @@ describe('Acta service events', () => {
             materiales: [{ material_id: 21, cantidad: 12, cajas: 2 }],
           },
         },
-        42,
+        42, serviceAccess,
       ),
     ).rejects.toBeInstanceOf(BadRequestException);
     expect(orderRepository.save).not.toHaveBeenCalled();
@@ -421,7 +428,7 @@ describe('Acta service events', () => {
             ],
           },
         },
-        42,
+        42, serviceAccess,
       ),
     ).rejects.toThrow('Indique quién recibió el material por parte del cliente');
   });
@@ -443,7 +450,7 @@ describe('Acta service events', () => {
             ],
           },
         },
-        42,
+        42, serviceAccess,
       ),
     ).rejects.toThrow(
       'El estado PROCESADO solo se registra al crear un ciclo de esterilización',

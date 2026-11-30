@@ -8,6 +8,13 @@ import { TipoServicioCotizacion } from '../cotizaciones/entities/tipo-servicio.e
 import { EstadoOrdenServicio } from '../ordenes-servicio/entities/estado-orden.enum.js';
 import type { OrdenServicio } from '../ordenes-servicio/entities/orden-servicio.entity.js';
 import type { PermissionContext } from '../rbac/rbac-authorization.service.js';
+import type { PermissionContext as ServicePermissionContext } from '../rbac/rbac-authorization.service.js';
+
+const serviceAccess: ServicePermissionContext = {
+  permission: 'fixture',
+  policy: { userId: 1, scopeIds: [2], ownScopeIds: [] },
+  resourceScopeIds: [2],
+};
 
 describe('LogisticaService PDF snapshot', () => {
   const formatVersion = {
@@ -299,7 +306,7 @@ describe('LogisticaService operational quantity audit', () => {
           { cotizacion_item_id: 8, descripcion: 'Bata', cantidad: 7 },
         ],
       },
-      19,
+      19, serviceAccess,
     );
 
     expect(auditoriaService.create).toHaveBeenCalledWith(

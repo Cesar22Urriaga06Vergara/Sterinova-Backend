@@ -31,7 +31,7 @@ import { Cotizacion } from '../cotizaciones/entities/cotizacion.entity.js';
 import { CreateOrdenDto } from './dto/create-orden.dto.js';
 import { UpdateEstadoOrdenDto } from './dto/update-estado-orden.dto.js';
 import { InjectDataSource } from '@nestjs/typeorm';
-import type { DataSource } from 'typeorm';
+import type { DataSource, FindOptionsWhere } from 'typeorm';
 import { SecuenciaConsecutivos } from '../documentos/entities/secuencia-consecutivos.entity.js';
 import { siguienteConsecutivo } from '../documentos/consecutivo.js';
 import { AuditoriaService } from '../auditoria/auditoria.service.js';
@@ -125,7 +125,7 @@ export class LogisticaService {
 
   async createOrden(
     dto: CreateOrdenDto,
-    usuarioId: number | null = null, access?: PermissionContext): Promise<OrdenServicio> {
+    usuarioId: number | null, access: PermissionContext): Promise<OrdenServicio> {
     // DATE stores a civil day: never truncate timestamps or shift time zones.
     if (
       typeof dto.fecha_programada !== 'string' ||
@@ -140,9 +140,7 @@ export class LogisticaService {
       const quotes = manager.getRepository(Cotizacion);
       const orders = manager.getRepository(OrdenServicio);
       const cotizacion = await quotes.findOne({
-        where: access
-          ? resourceWhere<Cotizacion>(access, { id: dto.cotizacion_id })
-          : { id: dto.cotizacion_id },
+        where: resourceWhere<Cotizacion>(access, { id: dto.cotizacion_id }),
         lock: { mode: 'pessimistic_write' },
       });
       if (!cotizacion) throw new NotFoundException('Cotización no encontrada');
@@ -240,7 +238,7 @@ export class LogisticaService {
           ),
           consecutivo: `OS-${year}-${numero}`,
           cotizacion_id: dto.cotizacion_id,
-          scope_id: access ? creationScope(access, cotizacion.scope_id) : cotizacion.scope_id,
+          scope_id: creationScope(access, cotizacion.scope_id),
           creador_id: usuarioId,
           fecha_programada: dto.fecha_programada,
           estado: EstadoOrdenServicio.PENDIENTE,
@@ -277,7 +275,7 @@ export class LogisticaService {
       }
       return savedOrder;
     });
-    return this.findOne(saved.id);
+    return this.findOne(saved.id, access);
   }
 
   /**
@@ -332,11 +330,11 @@ export class LogisticaService {
   async updateMateriales(
     id: number,
     dto: UpdateMaterialesOrdenDto,
-    usuarioId: number, access?: PermissionContext) {
+    usuarioId: number, access: PermissionContext) {
     await this.dataSource.transaction(async (manager) => {
       const repository = manager.getRepository(OrdenServicio);
       const orden = await repository.findOne({
-        where: access ? resourceWhere<OrdenServicio>(access, { id }) : { id },
+        where: resourceWhere<OrdenServicio>(access, { id }),
         lock: { mode: 'pessimistic_write' },
       });
       if (!orden) throw new NotFoundException('Orden no encontrada');
@@ -404,13 +402,13 @@ export class LogisticaService {
         manager,
       );
     });
-    return this.findOne(id);
+    return this.findOne(id, access);
   }
 
-  async guardarFase1Acta(id: number, dto: ActaFase1Dto, usuarioId: number, access?: PermissionContext) {
+  async guardarFase1Acta(id: number, dto: ActaFase1Dto, usuarioId: number, access: PermissionContext) {
     await this.dataSource.transaction(async (manager) => {
       const orders = manager.getRepository(OrdenServicio);
-      const order = await orders.findOne({ where: access ? resourceWhere<OrdenServicio>(access, { id }) : { id }, lock: { mode: 'pessimistic_write' } });
+      const order = await orders.findOne({ where: resourceWhere<OrdenServicio>(access, { id }), lock: { mode: 'pessimistic_write' } });
       if (!order) throw new NotFoundException('Orden no encontrada');
       if (order.acta_fase !== 1 || order.acta_cerrada_at) throw new ConflictException('La Fase 1 está bloqueada');
       if (order.version !== dto.version) throw new ConflictException('El Acta cambió; recargue antes de confirmar recepción');
@@ -440,10 +438,10 @@ export class LogisticaService {
     return this.findOne(id, access);
   }
 
-  async guardarFase2Acta(id: number, dto: ActaFase2Dto, usuarioId: number, access?: PermissionContext) {
+  async guardarFase2Acta(id: number, dto: ActaFase2Dto, usuarioId: number, access: PermissionContext) {
     await this.dataSource.transaction(async (manager) => {
       const orders = manager.getRepository(OrdenServicio);
-      const order = await orders.findOne({ where: access ? resourceWhere<OrdenServicio>(access, { id }) : { id }, lock: { mode: 'pessimistic_write' } });
+      const order = await orders.findOne({ where: resourceWhere<OrdenServicio>(access, { id }), lock: { mode: 'pessimistic_write' } });
       if (!order) throw new NotFoundException('Orden no encontrada');
       if (order.estado === EstadoOrdenServicio.ENTREGADO) throw new ConflictException('La entrega ya fue registrada; no se puede modificar la Fase 2 del Acta');
       if (order.acta_fase !== 2 || order.acta_cerrada_at) throw new ConflictException('Confirme primero la recepción y complete Fase 2 en su orden actual');
@@ -478,10 +476,10 @@ export class LogisticaService {
     return this.findOne(id, access);
   }
 
-  async cerrarActa(id: number, dto: CerrarActaDto, usuarioId: number, access?: PermissionContext) {
+  async cerrarActa(id: number, dto: CerrarActaDto, usuarioId: number, access: PermissionContext) {
     await this.dataSource.transaction(async (manager) => {
       const orders = manager.getRepository(OrdenServicio);
-      const order = await orders.findOne({ where: access ? resourceWhere<OrdenServicio>(access, { id }) : { id }, lock: { mode: 'pessimistic_write' } });
+      const order = await orders.findOne({ where: resourceWhere<OrdenServicio>(access, { id }), lock: { mode: 'pessimistic_write' } });
       if (!order) throw new NotFoundException('Orden no encontrada');
       if (order.acta_fase !== 3 || order.acta_cerrada_at) throw new ConflictException('El Acta no está lista para cierre o ya está cerrada');
       if (order.version !== dto.version) throw new ConflictException('El Acta cambió; recargue antes de cerrar');
@@ -515,9 +513,9 @@ export class LogisticaService {
     if (!driver) throw new BadRequestException('El conductor debe estar activo y pertenecer al ámbito de la orden');
   }
 
-  async findAll(access?: PermissionContext): Promise<Array<OrdenServicio & { reproceso_disponible: boolean }>> {
+  async findAll(access: PermissionContext): Promise<Array<OrdenServicio & { reproceso_disponible: boolean }>> {
     const orders = await this.ordenesRepository.find({
-      ...(access ? {where: resourceWhere<OrdenServicio>(access)} : {}),
+      where: resourceWhere<OrdenServicio>(access),
       relations: [
         'cotizacion',
         'cotizacion.cliente',
@@ -539,9 +537,16 @@ export class LogisticaService {
     }));
   }
 
-  async findOne(id: number, access?: PermissionContext): Promise<OrdenServicio> {
+  async findOne(id: number, access: PermissionContext): Promise<OrdenServicio> {
+    return this.readOrder(id, resourceWhere<OrdenServicio>(access, { id }));
+  }
+
+  private async readOrder(
+    id: number,
+    where: FindOptionsWhere<OrdenServicio> | FindOptionsWhere<OrdenServicio>[],
+  ): Promise<OrdenServicio> {
     const orden = await this.ordenesRepository.findOne({
-      where: access ? resourceWhere<OrdenServicio>(access, { id }) : { id },
+      where,
       relations: [
         'cotizacion',
         'cotizacion.cliente',
@@ -566,7 +571,9 @@ export class LogisticaService {
       );
     }
 
-    const orden = await this.findOne(id);
+    // Historical orders may inherit their scope from the quote. Check both
+    // records before returning the order to the PDF flow.
+    const orden = await this.readOrder(id, { id });
     const quoteScope = orden.cotizacion?.scope_id ?? null;
     if (orden.cotizacion && quoteScope === null) {
       throw new NotFoundException(`Orden de servicio #${id} no encontrada`);
@@ -602,7 +609,7 @@ export class LogisticaService {
   async updateEstado(
     id: number,
     dto: UpdateEstadoOrdenDto,
-    usuarioId: number, access?: PermissionContext): Promise<OrdenServicio> {
+    usuarioId: number, access: PermissionContext): Promise<OrdenServicio> {
     if (!Object.values(EstadoOrdenServicio).includes(dto.estado)) {
       throw new BadRequestException('Estado de orden inválido');
     }
@@ -610,7 +617,7 @@ export class LogisticaService {
     return this.dataSource.transaction(async (manager) => {
       const repository = manager.getRepository(OrdenServicio);
       const orden = await repository.findOne({
-        where: access ? resourceWhere<OrdenServicio>(access, { id }) : { id },
+        where: resourceWhere<OrdenServicio>(access, { id }),
         lock: { mode: 'pessimistic_write' },
       });
       if (!orden)
@@ -1132,7 +1139,7 @@ export class LogisticaService {
 
   async findDocumentosEmitidosPorOrden(
     ordenId: number,
-    access?: PermissionContext,
+    access: PermissionContext,
   ): Promise<DocumentoEmitido[]> {
     await this.findOne(ordenId, access);
     return this.documentosEmitidosRepository.find({

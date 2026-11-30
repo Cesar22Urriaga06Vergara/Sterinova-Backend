@@ -33,13 +33,13 @@ export class CalidadService {
     private readonly auditoriaService: AuditoriaService,
   ) {}
 
-  async autorizarReproceso(id: number, dto: AutorizarReprocesoDto, usuarioId: number, access?: PermissionContext) {
+  async autorizarReproceso(id: number, dto: AutorizarReprocesoDto, usuarioId: number, access: PermissionContext) {
     const motivo = dto.motivo?.trim();
     if (!motivo) throw new BadRequestException('Documente el motivo del reproceso');
     return this.dataSource.transaction(async (manager) => {
       const repository = manager.getRepository(CicloEsterilizacion);
       const cycle = await repository.findOne({
-        where: access ? resourceWhere<CicloEsterilizacion>(access, { id }, 'operador_id') : { id },
+        where: resourceWhere<CicloEsterilizacion>(access, { id }, 'operador_id'),
         lock: { mode: 'pessimistic_write' },
       });
       if (!cycle) throw new NotFoundException(`Ciclo #${id} no encontrado`);
@@ -82,9 +82,9 @@ export class CalidadService {
     });
   }
 
-  findPendientes(access?: PermissionContext): Promise<CicloEsterilizacion[]> {
+  findPendientes(access: PermissionContext): Promise<CicloEsterilizacion[]> {
     return this.dataSource.getRepository(CicloEsterilizacion).find({
-      where: access ? resourceWhere<CicloEsterilizacion>(access, {estado: EstadoCicloEsterilizacion.PENDIENTE_CALIDAD}, 'operador_id') : { estado: EstadoCicloEsterilizacion.PENDIENTE_CALIDAD },
+      where: resourceWhere<CicloEsterilizacion>(access, {estado: EstadoCicloEsterilizacion.PENDIENTE_CALIDAD}, 'operador_id'),
       relations: [
         'orden',
         'orden.cotizacion',
@@ -95,11 +95,11 @@ export class CalidadService {
     });
   }
 
-  async findCicloPendiente(id: number, access?: PermissionContext): Promise<CicloEsterilizacion> {
+  async findCicloPendiente(id: number, access: PermissionContext): Promise<CicloEsterilizacion> {
     const cycle = await this.dataSource
       .getRepository(CicloEsterilizacion)
       .findOne({
-        where: access ? resourceWhere<CicloEsterilizacion>(access, {id, estado: EstadoCicloEsterilizacion.PENDIENTE_CALIDAD}, 'operador_id') : { id, estado: EstadoCicloEsterilizacion.PENDIENTE_CALIDAD },
+        where: resourceWhere<CicloEsterilizacion>(access, {id, estado: EstadoCicloEsterilizacion.PENDIENTE_CALIDAD}, 'operador_id'),
         relations: [
           'orden',
           'orden.cotizacion',
@@ -119,7 +119,7 @@ export class CalidadService {
   async aprobar(
     dto: ApproveCycleDto,
     aprobadorId: number,
-    access?: PermissionContext,
+    access: PermissionContext,
     ip?: string,
     cargo?: string,
   ) {
@@ -143,7 +143,7 @@ export class CalidadService {
       return await this.dataSource.transaction(async (manager) => {
         const cycleRepository = manager.getRepository(CicloEsterilizacion);
         const cycle = await cycleRepository.findOne({
-          where: access ? resourceWhere<CicloEsterilizacion>(access, {id: dto.ciclo_id}, 'operador_id') : { id: dto.ciclo_id },
+          where: resourceWhere<CicloEsterilizacion>(access, {id: dto.ciclo_id}, 'operador_id'),
           relations: [
             'orden',
             'orden.cotizacion',
@@ -230,7 +230,7 @@ export class CalidadService {
   async rechazar(
     dto: RejectCycleDto,
     revisorId: number,
-    access?: PermissionContext,
+    access: PermissionContext,
     ip?: string,
     cargo?: string,
   ) {
@@ -250,7 +250,7 @@ export class CalidadService {
       return await this.dataSource.transaction(async (manager) => {
         const cycleRepository = manager.getRepository(CicloEsterilizacion);
         const cycle = await cycleRepository.findOne({
-          where: access ? resourceWhere<CicloEsterilizacion>(access, {id: dto.ciclo_id}, 'operador_id') : { id: dto.ciclo_id },
+          where: resourceWhere<CicloEsterilizacion>(access, {id: dto.ciclo_id}, 'operador_id'),
           relations: ['protocolo_version'],
           lock: { mode: 'pessimistic_write' },
         });

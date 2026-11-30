@@ -18,6 +18,10 @@ Actas y Certificados son aplicaciones Python/Flask de escritorio para Windows. S
 
 Las rutas actuales se verifican en los controladores y DTO del backend. El [contrato OpenAPI](arquitectura/openapi.json) se genera desde los metadatos NestJS y se contrastó con el árbol de módulos actual en Fase 1. Para comandos y procedimientos vigentes, consulta [Operación y calidad](OPERACION_Y_CALIDAD.md).
 
+## Esquema y migraciones
+
+Las entidades de TypeORM definen tablas, columnas y relaciones. El [registro de migraciones](../src/database/migration-registry.ts) establece la cadena de cambios del esquema y [la configuración de TypeORM](../src/database/data-source.ts) indica cómo se aplica.
+
 ## Seguridad de datos y límites HTTP
 
 - El backend deriva los ámbitos y los permisos del usuario autenticado. El ámbito seleccionado acota su política de acceso. En Auditoría, las concesiones SCOPE consultan únicamente los ámbitos autorizados. Las concesiones OWN requieren además el usuario de la sesión como propietario del evento. El acceso a eventos históricos sin ámbito exige una concesión global de auditoría y una sesión sin selección de ámbito.

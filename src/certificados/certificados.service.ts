@@ -110,6 +110,7 @@ export function certificateWhere(
   access: PermissionContext,
   id?: number,
 ): FindOptionsWhere<CertificadoEsterilizacion>[] {
+  if (!access) throw new ForbiddenException('Falta contexto autorizado de certificados');
   const { scopeIds, ownScopeIds, userId } = access.policy;
   if (userId === null || !Number.isSafeInteger(userId) || userId < 1)
     throw new ForbiddenException('Falta contexto autorizado de certificados');
@@ -439,9 +440,9 @@ export class CertificadosService {
     }
   }
 
-  findAll(access?: PermissionContext): Promise<CertificadoEsterilizacion[]> {
+  findAll(access: PermissionContext): Promise<CertificadoEsterilizacion[]> {
     return this.certificadoRepository.find({
-      ...(access ? { where: certificateWhere(access) } : {}),
+      where: certificateWhere(access),
       relations: CERTIFICATE_RELATIONS,
       select: CERTIFICATE_SELECT,
       loadEagerRelations: false,
@@ -449,9 +450,9 @@ export class CertificadosService {
     });
   }
 
-  async findOne(id: number, access?: PermissionContext): Promise<CertificadoEsterilizacion> {
+  async findOne(id: number, access: PermissionContext): Promise<CertificadoEsterilizacion> {
     const certificado = await this.certificadoRepository.findOne({
-      where: access ? certificateWhere(access, id) : { id },
+      where: certificateWhere(access, id),
       relations: CERTIFICATE_RELATIONS,
       select: CERTIFICATE_SELECT,
       loadEagerRelations: false,
@@ -462,11 +463,11 @@ export class CertificadosService {
     return certificado;
   }
 
-  async ensurePdfCurrent(id: number, access?: PermissionContext): Promise<CertificadoEsterilizacion> {
+  async ensurePdfCurrent(id: number, access: PermissionContext): Promise<CertificadoEsterilizacion> {
     return this.dataSource.transaction(async (manager) => {
       const repository = manager.getRepository(CertificadoEsterilizacion);
       const certificate = await repository.findOne({
-        where: access ? certificateWhere(access, id) : { id },
+        where: certificateWhere(access, id),
         relations: CERTIFICATE_RELATIONS,
         lock: { mode: 'pessimistic_write' },
       });
