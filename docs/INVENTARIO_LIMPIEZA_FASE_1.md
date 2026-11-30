@@ -1,0 +1,596 @@
+# Inventario para aprobación de limpieza
+
+Inventario de rutas. Los archivos temporales se enumeraron sin leer su contenido. Las bajas son archivos versionados ausentes del árbol de trabajo.
+
+## Bajas pendientes en Backend (39)
+
+- `ARQUITECTURA_BACKEND.md`
+- `CHANGELOG.md`
+- `CONTRIBUTING.md`
+- `docs/arquitectura/openapi.json`
+- `docs/auditoria-contratos/fase0/conteos.json`
+- `docs/auditoria-contratos/fase0/endpoints-backend.csv`
+- `docs/auditoria-contratos/fase0/endpoints-frontend.csv`
+- `docs/auditoria-contratos/fase0/generar-inventarios.cjs`
+- `docs/auditoria-contratos/fase0/permisos-backend.csv`
+- `docs/auditoria-contratos/fase0/permisos-frontend.csv`
+- `docs/auditoria-contratos/fase1/conteos.json`
+- `docs/auditoria-contratos/fase1/generar-matriz.cjs`
+- `docs/auditoria-contratos/fase2/conteos.json`
+- `docs/auditoria-contratos/fase2/generar-inventario.cjs`
+- `docs/auditoria-contratos/fase2/inventario.json`
+- `docs/auditoria-contratos/fase3/generar-propuesta.cjs`
+- `docs/auditoria-contratos/ronda2/fase0/conteos.json`
+- `docs/auditoria-contratos/ronda2/fase0/endpoints-backend.csv`
+- `docs/auditoria-contratos/ronda2/fase0/endpoints-frontend.csv`
+- `docs/auditoria-contratos/ronda2/fase0/generar-fase0.cjs`
+- `docs/auditoria-contratos/ronda2/fase0/permisos-backend.csv`
+- `docs/auditoria-contratos/ronda2/fase0/permisos-frontend.csv`
+- `docs/auditoria-contratos/ronda2/fase0/versiones.csv`
+- `docs/auditoria-contratos/ronda2/fase1/tmp/analizar-fase1.cjs`
+- `docs/auditoria-contratos/ronda2/fase1/tmp/generar-matrices.cjs`
+- `docs/auditoria-contratos/ronda2/fase1/tmp/resultado-fase1.json`
+- `docs/requisitos/backend/auditoria/.gitkeep`
+- `docs/requisitos/backend/calidad/.gitkeep`
+- `docs/requisitos/backend/certificados/.gitkeep`
+- `docs/requisitos/backend/cotizaciones/.gitkeep`
+- `docs/requisitos/backend/documentos/.gitkeep`
+- `docs/requisitos/backend/logistica/.gitkeep`
+- `docs/requisitos/backend/planta/.gitkeep`
+- `docs/requisitos/backend/seguridad/.gitkeep`
+- `docs/requisitos/backend/trazabilidad/.gitkeep`
+- `docs/requisitos/backend/usuarios/.gitkeep`
+- `docs/requisitos/frontend/.gitkeep`
+- `tasks/plan.md`
+- `tasks/todo.md`
+
+Del conteo histórico de 40, estas rutas ya se recuperaron como documentación durante Fase 0.
+
+- `docs/ARQUITECTURA_Y_CONTRATOS.md`
+
+## Bajas pendientes en Frontend (6)
+
+- `ARQUITECTURA_FRONTEND.md`
+- `CHANGELOG.md`
+- `CONTRIBUTING.md`
+- `docs/ARQUITECTURA_Y_PERMISOS.md`
+- `docs/DESARROLLO_Y_CALIDAD.md`
+- `docs/GUIA_UI_UX.md`
+
+Del conteo histórico de 8, estas rutas ya se recuperaron como documentación durante Fase 0.
+
+- `docs/CONTEXTO_RAPIDO.md`
+- `docs/FUENTES_VIGENTES.md`
+
+## C:/Users/urria/acta_servicio/tmp7_2ru43i
+
+96 archivos y 29 subdirectorios. Los subdirectorios aparecen con barra final.
+
+- `_MEI000064582/`
+- `_MEI000064582/_bz2.pyd`
+- `_MEI000064582/_cffi_backend.cp315-win_amd64.pyd`
+- `_MEI000064582/_ctypes.pyd`
+- `_MEI000064582/_decimal.pyd`
+- `_MEI000064582/_elementtree.pyd`
+- `_MEI000064582/_hashlib.pyd`
+- `_MEI000064582/_lzma.pyd`
+- `_MEI000064582/_queue.pyd`
+- `_MEI000064582/_socket.pyd`
+- `_MEI000064582/_sqlite3.pyd`
+- `_MEI000064582/_ssl.pyd`
+- `_MEI000064582/_tkinter.pyd`
+- `_MEI000064582/_uuid.pyd`
+- `_MEI000064582/_wmi.pyd`
+- `_MEI000064582/_zstd.pyd`
+- `_MEI000064582/base_library.zip`
+- `_MEI000064582/clr_loader/`
+- `_MEI000064582/clr_loader/ffi/`
+- `_MEI000064582/clr_loader/ffi/dlls/`
+- `_MEI000064582/clr_loader/ffi/dlls/amd64/`
+- `_MEI000064582/clr_loader/ffi/dlls/amd64/ClrLoader.dll`
+- `_MEI000064582/libcrypto-3.dll`
+- `_MEI000064582/libffi-8.dll`
+- `_MEI000064582/libssl-3.dll`
+- `_MEI000064582/libtommath.dll`
+- `_MEI000064582/markupsafe/`
+- `_MEI000064582/markupsafe/_speedups.cp315-win_amd64.pyd`
+- `_MEI000064582/pyexpat.pyd`
+- `_MEI000064582/python315.dll`
+- `_MEI000064582/pythonnet/`
+- `_MEI000064582/pythonnet/runtime/`
+- `_MEI000064582/pythonnet/runtime/Python.Runtime.dll`
+- `_MEI000064582/select.pyd`
+- `_MEI000064582/sqlite3.dll`
+- `_MEI000064582/tcl90.dll`
+- `_MEI000064582/tcl9tk90.dll`
+- `_MEI000064582/ucrtbase.dll`
+- `_MEI000064582/unicodedata.pyd`
+- `_MEI000064582/VCRUNTIME140_1.dll`
+- `_MEI000064582/VCRUNTIME140.dll`
+- `_MEI000064582/webview/`
+- `_MEI000064582/webview/lib/`
+- `_MEI000064582/webview/lib/Microsoft.Web.WebView2.Core.dll`
+- `_MEI000064582/webview/lib/Microsoft.Web.WebView2.WinForms.dll`
+- `_MEI000064582/webview/lib/runtimes/`
+- `_MEI000064582/webview/lib/runtimes/win-x64/`
+- `_MEI000064582/webview/lib/runtimes/win-x64/native/`
+- `_MEI000064582/webview/lib/runtimes/win-x64/native/WebView2Loader.dll`
+- `_MEI000064582/zlib1.dll`
+- `datos/`
+- `datos/log_errores.log`
+- `tmpb3911ypq/`
+- `tmpb3911ypq/EBWebView/`
+- `tmpb3911ypq/EBWebView/Default/`
+- `tmpb3911ypq/EBWebView/Default/declarative_performance_observer.db`
+- `tmpb3911ypq/EBWebView/Default/declarative_performance_observer.db-journal`
+- `tmpb3911ypq/EBWebView/Default/Extension Rules/`
+- `tmpb3911ypq/EBWebView/Default/Extension Rules/000003.log`
+- `tmpb3911ypq/EBWebView/Default/Extension Rules/LOCK`
+- `tmpb3911ypq/EBWebView/Default/Extension Rules/LOG`
+- `tmpb3911ypq/EBWebView/Default/Extension Rules/MANIFEST-000001`
+- `tmpb3911ypq/EBWebView/Default/Extension Scripts/`
+- `tmpb3911ypq/EBWebView/Default/Extension Scripts/000003.log`
+- `tmpb3911ypq/EBWebView/Default/Extension Scripts/LOCK`
+- `tmpb3911ypq/EBWebView/Default/Extension Scripts/LOG`
+- `tmpb3911ypq/EBWebView/Default/Extension Scripts/MANIFEST-000001`
+- `tmpb3911ypq/EBWebView/Default/Extension State/`
+- `tmpb3911ypq/EBWebView/Default/Extension State/000003.log`
+- `tmpb3911ypq/EBWebView/Default/Extension State/LOCK`
+- `tmpb3911ypq/EBWebView/Default/Extension State/LOG`
+- `tmpb3911ypq/EBWebView/Default/Extension State/MANIFEST-000001`
+- `tmpb3911ypq/EBWebView/Default/ExtensionActivityEdge`
+- `tmpb3911ypq/EBWebView/Default/ExtensionActivityEdge-journal`
+- `tmpb3911ypq/EBWebView/Default/Favicons`
+- `tmpb3911ypq/EBWebView/Default/Favicons-journal`
+- `tmpb3911ypq/EBWebView/Default/History`
+- `tmpb3911ypq/EBWebView/Default/History-journal`
+- `tmpb3911ypq/EBWebView/Default/Local Storage/`
+- `tmpb3911ypq/EBWebView/Default/Local Storage/leveldb/`
+- `tmpb3911ypq/EBWebView/Default/Local Storage/leveldb/000003.log`
+- `tmpb3911ypq/EBWebView/Default/Local Storage/leveldb/LOCK`
+- `tmpb3911ypq/EBWebView/Default/Local Storage/leveldb/LOG`
+- `tmpb3911ypq/EBWebView/Default/Local Storage/leveldb/MANIFEST-000001`
+- `tmpb3911ypq/EBWebView/Default/Login Data`
+- `tmpb3911ypq/EBWebView/Default/Login Data For Account`
+- `tmpb3911ypq/EBWebView/Default/Login Data For Account-journal`
+- `tmpb3911ypq/EBWebView/Default/Login Data-journal`
+- `tmpb3911ypq/EBWebView/Default/Network/`
+- `tmpb3911ypq/EBWebView/Default/Network/Cookies`
+- `tmpb3911ypq/EBWebView/Default/Network/Cookies-journal`
+- `tmpb3911ypq/EBWebView/Default/Network/Device Bound Sessions`
+- `tmpb3911ypq/EBWebView/Default/Network/Device Bound Sessions-journal`
+- `tmpb3911ypq/EBWebView/Default/Network/Trust Tokens`
+- `tmpb3911ypq/EBWebView/Default/Network/Trust Tokens-journal`
+- `tmpb3911ypq/EBWebView/Default/ServerCertificate`
+- `tmpb3911ypq/EBWebView/Default/ServerCertificate-journal`
+- `tmpb3911ypq/EBWebView/Default/Shared Dictionary/`
+- `tmpb3911ypq/EBWebView/Default/Shared Dictionary/db`
+- `tmpb3911ypq/EBWebView/Default/Shared Dictionary/db-journal`
+- `tmpb3911ypq/EBWebView/Default/shared_proto_db/`
+- `tmpb3911ypq/EBWebView/Default/shared_proto_db/000003.log`
+- `tmpb3911ypq/EBWebView/Default/shared_proto_db/LOCK`
+- `tmpb3911ypq/EBWebView/Default/shared_proto_db/LOG`
+- `tmpb3911ypq/EBWebView/Default/shared_proto_db/MANIFEST-000001`
+- `tmpb3911ypq/EBWebView/Default/shared_proto_db/metadata/`
+- `tmpb3911ypq/EBWebView/Default/shared_proto_db/metadata/000003.log`
+- `tmpb3911ypq/EBWebView/Default/shared_proto_db/metadata/LOCK`
+- `tmpb3911ypq/EBWebView/Default/shared_proto_db/metadata/LOG`
+- `tmpb3911ypq/EBWebView/Default/shared_proto_db/metadata/MANIFEST-000001`
+- `tmpb3911ypq/EBWebView/Default/Site Characteristics Database/`
+- `tmpb3911ypq/EBWebView/Default/Site Characteristics Database/000003.log`
+- `tmpb3911ypq/EBWebView/Default/Site Characteristics Database/LOCK`
+- `tmpb3911ypq/EBWebView/Default/Site Characteristics Database/LOG`
+- `tmpb3911ypq/EBWebView/Default/Site Characteristics Database/MANIFEST-000001`
+- `tmpb3911ypq/EBWebView/Default/Sync Data/`
+- `tmpb3911ypq/EBWebView/Default/Sync Data/LevelDB/`
+- `tmpb3911ypq/EBWebView/Default/Sync Data/LevelDB/000003.log`
+- `tmpb3911ypq/EBWebView/Default/Sync Data/LevelDB/LOCK`
+- `tmpb3911ypq/EBWebView/Default/Sync Data/LevelDB/LOG`
+- `tmpb3911ypq/EBWebView/Default/Sync Data/LevelDB/MANIFEST-000001`
+- `tmpb3911ypq/EBWebView/Default/Vpn Tokens`
+- `tmpb3911ypq/EBWebView/Default/Vpn Tokens-journal`
+- `tmpb3911ypq/EBWebView/Default/Web Data`
+- `tmpb3911ypq/EBWebView/Default/Web Data-journal`
+
+## C:/Users/urria/certificado_esterilizacion/tmp1owmx2ep
+
+258 archivos y 129 subdirectorios. Los subdirectorios aparecen con barra final.
+
+- `browser.log`
+- `profile/`
+- `profile/Autofill/`
+- `profile/AutoLaunchProtocolsComponent/`
+- `profile/CertificateRevocation/`
+- `profile/component_crx_cache/`
+- `profile/Default/`
+- `profile/Default/Affiliation Database`
+- `profile/Default/Affiliation Database-journal`
+- `profile/Default/arbitration_service_config.json`
+- `profile/Default/blob_storage/`
+- `profile/Default/blob_storage/63224eec-9556-46e2-b9bb-9934bfe1f618/`
+- `profile/Default/BookmarkMergedSurfaceOrdering`
+- `profile/Default/Cache/`
+- `profile/Default/Cache/Cache_Data/`
+- `profile/Default/Cache/Cache_Data/data_0`
+- `profile/Default/Cache/Cache_Data/data_1`
+- `profile/Default/Cache/Cache_Data/data_2`
+- `profile/Default/Cache/Cache_Data/data_3`
+- `profile/Default/Cache/Cache_Data/index`
+- `profile/Default/Cache/No_Vary_Search/`
+- `profile/Default/Cache/No_Vary_Search/journal.baj`
+- `profile/Default/Cache/No_Vary_Search/snapshot.baf`
+- `profile/Default/ClientCertificates/`
+- `profile/Default/ClientCertificates/LOCK`
+- `profile/Default/ClientCertificates/LOG`
+- `profile/Default/Code Cache/`
+- `profile/Default/Code Cache/js/`
+- `profile/Default/Code Cache/js/2a8a6f695a3ff316_0`
+- `profile/Default/Code Cache/js/2cca9bc741a6516d_0`
+- `profile/Default/Code Cache/js/5cce1706364839f1_0`
+- `profile/Default/Code Cache/js/5fbb54f36261c413_0`
+- `profile/Default/Code Cache/js/7de0dc67a2b3a69c_0`
+- `profile/Default/Code Cache/js/8020acacb3d13763_0`
+- `profile/Default/Code Cache/js/8bb1867be67136eb_0`
+- `profile/Default/Code Cache/js/945cb8fb56d09a8e_0`
+- `profile/Default/Code Cache/js/b21fb45197b9c728_0`
+- `profile/Default/Code Cache/js/baded5730168391f_0`
+- `profile/Default/Code Cache/js/e94999eac39dfd99_0`
+- `profile/Default/Code Cache/js/e9a142a21b9ad9ef_0`
+- `profile/Default/Code Cache/js/ebce9e52a869b921_0`
+- `profile/Default/Code Cache/js/index`
+- `profile/Default/Code Cache/js/index-dir/`
+- `profile/Default/Code Cache/js/index-dir/the-real-index`
+- `profile/Default/Code Cache/wasm/`
+- `profile/Default/Code Cache/wasm/index`
+- `profile/Default/Code Cache/wasm/index-dir/`
+- `profile/Default/Code Cache/wasm/index-dir/the-real-index`
+- `profile/Default/commerce_subscription_db/`
+- `profile/Default/commerce_subscription_db/LOCK`
+- `profile/Default/commerce_subscription_db/LOG`
+- `profile/Default/DawnGraphiteCache/`
+- `profile/Default/DawnGraphiteCache/data_0`
+- `profile/Default/DawnGraphiteCache/data_1`
+- `profile/Default/DawnGraphiteCache/data_2`
+- `profile/Default/DawnGraphiteCache/data_3`
+- `profile/Default/DawnGraphiteCache/index`
+- `profile/Default/DawnWebGPUCache/`
+- `profile/Default/DawnWebGPUCache/data_0`
+- `profile/Default/DawnWebGPUCache/data_1`
+- `profile/Default/DawnWebGPUCache/data_2`
+- `profile/Default/DawnWebGPUCache/data_3`
+- `profile/Default/DawnWebGPUCache/index`
+- `profile/Default/declarative_performance_observer.db`
+- `profile/Default/declarative_performance_observer.db-journal`
+- `profile/Default/DIPS`
+- `profile/Default/DIPS-wal`
+- `profile/Default/discount_infos_db/`
+- `profile/Default/discount_infos_db/LOCK`
+- `profile/Default/discount_infos_db/LOG`
+- `profile/Default/discounts_db/`
+- `profile/Default/discounts_db/LOCK`
+- `profile/Default/discounts_db/LOG`
+- `profile/Default/DualEngine/`
+- `profile/Default/DualEngine/SiteList-Consumer.json`
+- `profile/Default/DualEngine/SiteList-Enterprise.json`
+- `profile/Default/EdgeCoupons/`
+- `profile/Default/EdgeCoupons/coupons_data.db/`
+- `profile/Default/EdgeCoupons/coupons_data.db/000003.log`
+- `profile/Default/EdgeCoupons/coupons_data.db/CURRENT`
+- `profile/Default/EdgeCoupons/coupons_data.db/LOCK`
+- `profile/Default/EdgeCoupons/coupons_data.db/LOG`
+- `profile/Default/EdgeCoupons/coupons_data.db/MANIFEST-000001`
+- `profile/Default/EdgeHubAppUsage/`
+- `profile/Default/EdgeHubAppUsage/EdgeHubAppUsageSQLite.db`
+- `profile/Default/EdgeHubAppUsage/EdgeHubAppUsageSQLite.db-journal`
+- `profile/Default/EdgePushStorageWithConnectTokenAndKey/`
+- `profile/Default/EdgePushStorageWithConnectTokenAndKey/LOCK`
+- `profile/Default/EdgePushStorageWithConnectTokenAndKey/LOG`
+- `profile/Default/EdgeSessions/`
+- `profile/Default/EdgeWallet/`
+- `profile/Default/EntityExtraction/`
+- `profile/Default/Extension Rules/`
+- `profile/Default/Extension Rules/000003.log`
+- `profile/Default/Extension Rules/CURRENT`
+- `profile/Default/Extension Rules/LOCK`
+- `profile/Default/Extension Rules/LOG`
+- `profile/Default/Extension Rules/MANIFEST-000001`
+- `profile/Default/Extension Scripts/`
+- `profile/Default/Extension Scripts/000003.log`
+- `profile/Default/Extension Scripts/CURRENT`
+- `profile/Default/Extension Scripts/LOCK`
+- `profile/Default/Extension Scripts/LOG`
+- `profile/Default/Extension Scripts/MANIFEST-000001`
+- `profile/Default/Extension State/`
+- `profile/Default/Extension State/000003.log`
+- `profile/Default/Extension State/CURRENT`
+- `profile/Default/Extension State/LOCK`
+- `profile/Default/Extension State/LOG`
+- `profile/Default/Extension State/MANIFEST-000001`
+- `profile/Default/ExtensionActivityEdge`
+- `profile/Default/ExtensionActivityEdge-journal`
+- `profile/Default/Favicons`
+- `profile/Default/Favicons-journal`
+- `profile/Default/GPUCache/`
+- `profile/Default/GPUCache/data_0`
+- `profile/Default/GPUCache/data_1`
+- `profile/Default/GPUCache/data_2`
+- `profile/Default/GPUCache/data_3`
+- `profile/Default/GPUCache/index`
+- `profile/Default/heavy_ad_intervention_opt_out.db`
+- `profile/Default/heavy_ad_intervention_opt_out.db-journal`
+- `profile/Default/History`
+- `profile/Default/History-journal`
+- `profile/Default/HubApps Icons`
+- `profile/Default/HubApps Icons-journal`
+- `profile/Default/JumpListIconsRecentWorkspacesV2/`
+- `profile/Default/load_statistics.db`
+- `profile/Default/load_statistics.db-shm`
+- `profile/Default/load_statistics.db-wal`
+- `profile/Default/Local Extension Settings/`
+- `profile/Default/Local Extension Settings/jdiccldimpdaibmpdkjnbmckianbfold/`
+- `profile/Default/Local Extension Settings/jdiccldimpdaibmpdkjnbmckianbfold/000003.log`
+- `profile/Default/Local Extension Settings/jdiccldimpdaibmpdkjnbmckianbfold/CURRENT`
+- `profile/Default/Local Extension Settings/jdiccldimpdaibmpdkjnbmckianbfold/LOCK`
+- `profile/Default/Local Extension Settings/jdiccldimpdaibmpdkjnbmckianbfold/LOG`
+- `profile/Default/Local Extension Settings/jdiccldimpdaibmpdkjnbmckianbfold/MANIFEST-000001`
+- `profile/Default/Local Storage/`
+- `profile/Default/Local Storage/leveldb/`
+- `profile/Default/Local Storage/leveldb/000003.log`
+- `profile/Default/Local Storage/leveldb/CURRENT`
+- `profile/Default/Local Storage/leveldb/LOCK`
+- `profile/Default/Local Storage/leveldb/LOG`
+- `profile/Default/Local Storage/leveldb/MANIFEST-000001`
+- `profile/Default/LOCK`
+- `profile/Default/LOG`
+- `profile/Default/Login Data`
+- `profile/Default/Login Data For Account`
+- `profile/Default/Login Data For Account-journal`
+- `profile/Default/Login Data-journal`
+- `profile/Default/Network/`
+- `profile/Default/Network/Cookies`
+- `profile/Default/Network/Cookies-journal`
+- `profile/Default/Network/Device Bound Sessions`
+- `profile/Default/Network/Device Bound Sessions-journal`
+- `profile/Default/Network/Network Persistent State`
+- `profile/Default/Network/NetworkDataMigrated`
+- `profile/Default/Network/Reporting and NEL`
+- `profile/Default/Network/Reporting and NEL-journal`
+- `profile/Default/Network/SCT Auditing Pending Reports`
+- `profile/Default/Network/Sdch Dictionaries`
+- `profile/Default/Network/Trust Tokens`
+- `profile/Default/Network/Trust Tokens-journal`
+- `profile/Default/Nurturing/`
+- `profile/Default/Nurturing/campaign_history`
+- `profile/Default/Nurturing/campaign_history-journal`
+- `profile/Default/parcel_tracking_db/`
+- `profile/Default/parcel_tracking_db/LOCK`
+- `profile/Default/parcel_tracking_db/LOG`
+- `profile/Default/PersistentOriginTrials/`
+- `profile/Default/PersistentOriginTrials/LOCK`
+- `profile/Default/PersistentOriginTrials/LOG`
+- `profile/Default/Preferences`
+- `profile/Default/Preferences.bak`
+- `profile/Default/README`
+- `profile/Default/Secure Preferences`
+- `profile/Default/Secure Preferences.bak`
+- `profile/Default/ServerCertificate`
+- `profile/Default/ServerCertificate-journal`
+- `profile/Default/Service Worker/`
+- `profile/Default/Service Worker/Database/`
+- `profile/Default/Service Worker/Database/000003.log`
+- `profile/Default/Service Worker/Database/CURRENT`
+- `profile/Default/Service Worker/Database/LOCK`
+- `profile/Default/Service Worker/Database/LOG`
+- `profile/Default/Service Worker/Database/MANIFEST-000001`
+- `profile/Default/Service Worker/ScriptCache/`
+- `profile/Default/Service Worker/ScriptCache/2cc80dabc69f58b6_0`
+- `profile/Default/Service Worker/ScriptCache/2cc80dabc69f58b6_1`
+- `profile/Default/Service Worker/ScriptCache/f1cdccba37924bda_0`
+- `profile/Default/Service Worker/ScriptCache/index`
+- `profile/Default/Service Worker/ScriptCache/index-dir/`
+- `profile/Default/Service Worker/ScriptCache/index-dir/the-real-index`
+- `profile/Default/Session Storage/`
+- `profile/Default/Session Storage/000003.log`
+- `profile/Default/Session Storage/CURRENT`
+- `profile/Default/Session Storage/LOCK`
+- `profile/Default/Session Storage/LOG`
+- `profile/Default/Session Storage/MANIFEST-000001`
+- `profile/Default/Sessions/`
+- `profile/Default/Sessions_Encrypted/`
+- `profile/Default/Sessions_Encrypted/Session_13440026518726860`
+- `profile/Default/Sessions_Encrypted/Tabs_13440026518815837`
+- `profile/Default/Sessions/Session_13440026518724762`
+- `profile/Default/Sessions/Tabs_13440026518814238`
+- `profile/Default/Shared Dictionary/`
+- `profile/Default/Shared Dictionary/cache/`
+- `profile/Default/Shared Dictionary/cache/index`
+- `profile/Default/Shared Dictionary/cache/index-dir/`
+- `profile/Default/Shared Dictionary/cache/index-dir/the-real-index`
+- `profile/Default/Shared Dictionary/db`
+- `profile/Default/Shared Dictionary/db-journal`
+- `profile/Default/shared_proto_db/`
+- `profile/Default/shared_proto_db/000003.log`
+- `profile/Default/shared_proto_db/CURRENT`
+- `profile/Default/shared_proto_db/LOCK`
+- `profile/Default/shared_proto_db/LOG`
+- `profile/Default/shared_proto_db/MANIFEST-000001`
+- `profile/Default/shared_proto_db/metadata/`
+- `profile/Default/shared_proto_db/metadata/000003.log`
+- `profile/Default/shared_proto_db/metadata/CURRENT`
+- `profile/Default/shared_proto_db/metadata/LOCK`
+- `profile/Default/shared_proto_db/metadata/LOG`
+- `profile/Default/shared_proto_db/metadata/MANIFEST-000001`
+- `profile/Default/Site Characteristics Database/`
+- `profile/Default/Site Characteristics Database/000003.log`
+- `profile/Default/Site Characteristics Database/CURRENT`
+- `profile/Default/Site Characteristics Database/LOCK`
+- `profile/Default/Site Characteristics Database/LOG`
+- `profile/Default/Site Characteristics Database/MANIFEST-000001`
+- `profile/Default/Storage/`
+- `profile/Default/Storage/ext/`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Cache/`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Cache/Cache_Data/`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Cache/No_Vary_Search/`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Code Cache/`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Code Cache/js/`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Code Cache/js/index`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Code Cache/js/index-dir/`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Code Cache/js/index-dir/the-real-index`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Code Cache/wasm/`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Code Cache/wasm/index`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Code Cache/wasm/index-dir/`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Code Cache/wasm/index-dir/the-real-index`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/DawnGraphiteCache/`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/DawnGraphiteCache/data_0`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/DawnGraphiteCache/data_1`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/DawnGraphiteCache/data_2`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/DawnGraphiteCache/data_3`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/DawnGraphiteCache/index`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/DawnWebGPUCache/`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/DawnWebGPUCache/data_0`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/DawnWebGPUCache/data_1`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/DawnWebGPUCache/data_2`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/DawnWebGPUCache/data_3`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/DawnWebGPUCache/index`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/declarative_performance_observer.db`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/declarative_performance_observer.db-journal`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/GPUCache/`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/GPUCache/data_0`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/GPUCache/data_1`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/GPUCache/data_2`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/GPUCache/data_3`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/GPUCache/index`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Local Storage/`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Local Storage/leveldb/`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Local Storage/leveldb/000003.log`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Local Storage/leveldb/CURRENT`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Local Storage/leveldb/LOCK`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Local Storage/leveldb/LOG`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Local Storage/leveldb/MANIFEST-000001`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Network/`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Network/Device Bound Sessions`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Network/Device Bound Sessions-journal`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Network/Network Persistent State`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Network/NetworkDataMigrated`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Network/Reporting and NEL`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Network/Reporting and NEL-journal`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Network/SCT Auditing Pending Reports`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Network/Trust Tokens`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Network/Trust Tokens-journal`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Session Storage/`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Session Storage/000003.log`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Session Storage/CURRENT`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Session Storage/LOCK`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Session Storage/LOG`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Session Storage/MANIFEST-000001`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Shared Dictionary/`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Shared Dictionary/cache/`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Shared Dictionary/cache/index`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Shared Dictionary/cache/index-dir/`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Shared Dictionary/cache/index-dir/the-real-index`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Shared Dictionary/db`
+- `profile/Default/Storage/ext/ihmafllikibpmigkcoadcmckbfhibefp/def/Shared Dictionary/db-journal`
+- `profile/Default/Sync Data/`
+- `profile/Default/Sync Data/LevelDB/`
+- `profile/Default/Sync Data/LevelDB/000003.log`
+- `profile/Default/Sync Data/LevelDB/CURRENT`
+- `profile/Default/Sync Data/LevelDB/LOCK`
+- `profile/Default/Sync Data/LevelDB/LOG`
+- `profile/Default/Sync Data/LevelDB/MANIFEST-000001`
+- `profile/Default/Sync Data/Logs/`
+- `profile/Default/Top Sites`
+- `profile/Default/Top Sites-journal`
+- `profile/Default/Vpn Tokens`
+- `profile/Default/Vpn Tokens-journal`
+- `profile/Default/Web Data`
+- `profile/Default/Web Data-journal`
+- `profile/Default/WebStorage/`
+- `profile/Default/WebStorage/QuotaManager`
+- `profile/Default/WebStorage/QuotaManager-journal`
+- `profile/Default/Workspaces/`
+- `profile/Default/Workspaces/Logs/`
+- `profile/Domain Actions/`
+- `profile/EADPData Component/`
+- `profile/Edge Data Protection Lists/`
+- `profile/Edge Entity Extraction/`
+- `profile/Edge Notifications/`
+- `profile/Edge Shopping/`
+- `profile/Edge Sidebar/`
+- `profile/Edge Signal Triggers/`
+- `profile/Edge Wallet/`
+- `profile/Edge3pSerp/`
+- `profile/EdgeArbitration/`
+- `profile/EdgeEmojiLocales/`
+- `profile/EdgeLanguageDetectionModel/`
+- `profile/EdgeOptimizationGuideModelsManifest/`
+- `profile/extensions_crx_cache/`
+- `profile/extensions_crx_cache/metadata.json`
+- `profile/FirstLaunchAfterInstallation`
+- `profile/GPUPersistentCache/`
+- `profile/GPUPersistentCache/DawnGraphiteCache/`
+- `profile/GPUPersistentCache/DawnGraphiteCache/NDWEEXLJMJ6C2FVOJVYE645YJQVCYHRX/`
+- `profile/GPUPersistentCache/DawnGraphiteCache/NDWEEXLJMJ6C2FVOJVYE645YJQVCYHRX/cache.db`
+- `profile/GPUPersistentCache/DawnGraphiteCache/NDWEEXLJMJ6C2FVOJVYE645YJQVCYHRX/cache.db-wal`
+- `profile/GPUPersistentCache/DawnGraphiteCache/NDWEEXLJMJ6C2FVOJVYE645YJQVCYHRX/cache.journal`
+- `profile/GrShaderCache/`
+- `profile/GrShaderCache/data_0`
+- `profile/GrShaderCache/data_1`
+- `profile/GrShaderCache/data_2`
+- `profile/GrShaderCache/data_3`
+- `profile/GrShaderCache/index`
+- `profile/hyphen-data/`
+- `profile/Last Version`
+- `profile/Local State`
+- `profile/MEIPreload/`
+- `profile/Nurturing/`
+- `profile/Nurturing/campaign_history`
+- `profile/Nurturing/campaign_history-journal`
+- `profile/OnDeviceHeadSuggestModel/`
+- `profile/OriginTrials/`
+- `profile/PKIMetadata/`
+- `profile/ProvenanceData/`
+- `profile/ProvenanceDataAllowList/`
+- `profile/ProvenanceDataTensors/`
+- `profile/RecoveryImproved/`
+- `profile/Safe Browsing/`
+- `profile/SafetyTips/`
+- `profile/ShaderCache/`
+- `profile/ShaderCache/data_0`
+- `profile/ShaderCache/data_1`
+- `profile/ShaderCache/data_2`
+- `profile/ShaderCache/data_3`
+- `profile/ShaderCache/index`
+- `profile/SmartScreen/`
+- `profile/SmartScreen/RemoteData/`
+- `profile/SmartScreen/RemoteData/customSettings`
+- `profile/SmartScreen/RemoteData/customSettings_F95BA787499AB4FA9EFFF472CE383A14`
+- `profile/SmartScreen/RemoteData/edgeSettings`
+- `profile/SmartScreen/RemoteData/edgeSettings_2.0-0`
+- `profile/Speech Recognition/`
+- `profile/Subresource Filter/`
+- `profile/Subresource Filter/Unindexed Rules/`
+- `profile/Trust Protection Lists/`
+- `profile/TrustTokenKeyCommitments/`
+- `profile/Typosquatting/`
+- `profile/Variations`
+- `profile/VariationsRuntimeSeedV2`
+- `profile/VariationsSafeSeedV2`
+- `profile/VariationsSeedV2`
+- `profile/Web Notifications Deny List/`
+- `profile/Well Known Domains/`
+- `profile/WidevineCdm/`
+- `profile/WorkspacesNavigationComponent/`
+- `profile/ZxcvbnData/`
+
+## C:/Users/urria/certificado_esterilizacion/prueba_local_k6cd0iti
+
+5 archivos y 1 subdirectorios. Los subdirectorios aparecen con barra final.
+
+- `perfil/`
+- `perfil/Local State050713c0-5d92-42d0-a4d2-265770b53576.tmp`
+- `perfil/Variations`
+- `perfil/VariationsRuntimeSeedV2`
+- `perfil/VariationsSafeSeedV2`
+- `perfil/VariationsSeedV2`

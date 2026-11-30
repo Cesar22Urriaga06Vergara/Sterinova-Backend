@@ -45,7 +45,7 @@ Las obligatorias para iniciar la API son `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `D
 
 ## Documentación
 
-Empieza por [fuentes vigentes](docs/FUENTES_VIGENTES.md) y usa el [fuentes vigentes](docs/FUENTES_VIGENTES.md) para arquitectura, esquema, operación y formatos de referencia.
+Consulta [Fuentes vigentes](docs/FUENTES_VIGENTES.md) para arquitectura, reglas y operación. El [inventario de Fase 0](docs/FASE_0.md) ubica los proyectos de Actas, Certificados y Nómina y resume su diagnóstico.
 
 ## PDF rendering
 
