@@ -1,4 +1,4 @@
-import { Controller, Get, Query, Req } from '@nestjs/common';
+import { Controller, Get, Header, Query, Req } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   ScopedPermissions,
@@ -18,6 +18,7 @@ export class GerenciaController {
   constructor(private readonly metrics: GerenciaMetricasService) {}
 
   @Get('resumen')
+  @Header('Cache-Control', 'private, no-store')
   @RequirePermission('gerencia.metricas.ver')
   @ApiOperation({
     summary:
@@ -28,6 +29,7 @@ export class GerenciaController {
   }
 
   @Get('detalle')
+  @Header('Cache-Control', 'private, no-store')
   @RequirePermission('gerencia.metricas.ver')
   @ApiOperation({
     summary:
