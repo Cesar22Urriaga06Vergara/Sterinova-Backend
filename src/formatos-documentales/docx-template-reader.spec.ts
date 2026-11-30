@@ -8,11 +8,27 @@ import {
 } from '../scripts/seed-document-templates.js';
 import { EstadoVersionFormato } from './entities/formato-versiones.entity.js';
 
+const fixtureRoot = path.resolve(import.meta.dirname, '../../ejemplos-formatos');
+
+function loadFixture(seed: ReturnType<typeof getTemplateSeeds>[number]) {
+  const sourceFile = seed.configuracion_json.source_file;
+  if (typeof sourceFile !== 'string') {
+    throw new Error(`El formato ${seed.codigo} no declara un DOCX de origen`);
+  }
+  return loadTemplateFromDocx({
+    ...seed,
+    configuracion_json: {
+      ...seed.configuracion_json,
+      source_file: path.basename(sourceFile),
+    },
+  }, fixtureRoot);
+}
+
 describe('readDocxTemplate', () => {
   it('extracts text and version metadata from the R-CM-07-5 source DOCX', async () => {
     const sourcePath = path.resolve(
-      process.cwd(),
-      'docs/ejemplos-formatos/LAVANDERIA FARMACEUTICA.docx',
+      fixtureRoot,
+      'LAVANDERIA FARMACEUTICA.docx',
     );
     const source = await readFile(sourcePath);
 
@@ -30,7 +46,7 @@ describe('readDocxTemplate', () => {
   it('loads all five templates from DOCX and corrects the EtO introduction erratum', async () => {
     const seeds = getTemplateSeeds();
     const loaded = await Promise.all(
-      seeds.map((seed) => loadTemplateFromDocx(seed)),
+      seeds.map(loadFixture),
     );
 
     expect(loaded.map(({ codigo }) => codigo)).toEqual([
@@ -55,7 +71,7 @@ describe('readDocxTemplate', () => {
 
   it('uses the DOCX introduction for the steam template', async () => {
     const seed = getTemplateSeeds()[2];
-    const loaded = await loadTemplateFromDocx(seed);
+    const loaded = await loadFixture(seed);
     const paragraphs = loaded.configuracion_json.paragraphs;
     const text = Array.isArray(paragraphs)
       ? paragraphs.filter((paragraph): paragraph is string => typeof paragraph === 'string').join(' ')
