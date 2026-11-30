@@ -8,9 +8,11 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { resolve } from 'node:path';
 import { AppModule } from './app.module.js';
 import { persistOpenApiDocument } from './openapi/persist-openapi-document.js';
+import { configureTrustedProxies } from './auth/trusted-proxies.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { bodyParser: false, bufferLogs: true });
+  configureTrustedProxies(app.getHttpAdapter().getInstance(), process.env.TRUSTED_PROXY_CIDRS);
   app.useLogger(app.get(Logger));
   app.use(helmet());
   app.use(express.json({ limit: '10mb' }));

@@ -458,8 +458,8 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": ""
+          "429": {
+            "description": "Límite de solicitudes excedido"
           }
         },
         "security": [
@@ -687,7 +687,7 @@
             "description": "Credenciales inválidas"
           },
           "429": {
-            "description": "Límite de intentos excedido"
+            "description": "Límite de solicitudes excedido"
           }
         },
         "summary": "Iniciar sesión",
@@ -716,6 +716,9 @@
           },
           "401": {
             "description": "Enlace inválido o expirado"
+          },
+          "429": {
+            "description": "Límite de solicitudes excedido"
           }
         },
         "summary": "Completar restablecimiento con token de un solo uso",
@@ -797,6 +800,9 @@
         "responses": {
           "201": {
             "description": "Clientes procesados"
+          },
+          "429": {
+            "description": "Límite de solicitudes excedido"
           }
         },
         "security": [
@@ -976,8 +982,8 @@
         "operationId": "ProductosController_importExcel",
         "parameters": [],
         "responses": {
-          "201": {
-            "description": ""
+          "429": {
+            "description": "Límite de solicitudes excedido"
           }
         },
         "security": [
@@ -1263,6 +1269,9 @@
         "responses": {
           "200": {
             "description": "Archivo Excel con cotizaciones"
+          },
+          "429": {
+            "description": "Límite de solicitudes excedido"
           }
         },
         "security": [
@@ -1403,6 +1412,9 @@
         "responses": {
           "200": {
             "description": "Contenido de la cotización"
+          },
+          "429": {
+            "description": "Límite de solicitudes excedido"
           }
         },
         "security": [
@@ -1433,6 +1445,9 @@
         "responses": {
           "201": {
             "description": "Cotización emitida"
+          },
+          "429": {
+            "description": "Límite de solicitudes excedido"
           }
         },
         "security": [
@@ -1493,6 +1508,9 @@
         "responses": {
           "200": {
             "description": "Archivo PDF"
+          },
+          "429": {
+            "description": "Límite de solicitudes excedido"
           }
         },
         "security": [
@@ -1588,8 +1606,8 @@
           }
         },
         "responses": {
-          "200": {
-            "description": ""
+          "429": {
+            "description": "Límite de solicitudes excedido"
           }
         },
         "security": [
@@ -2348,8 +2366,8 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": ""
+          "429": {
+            "description": "Límite de solicitudes excedido"
           }
         },
         "security": [
@@ -2714,6 +2732,9 @@
           },
           "404": {
             "description": "Certificado no encontrado o inválido"
+          },
+          "429": {
+            "description": "Límite de solicitudes excedido"
           }
         },
         "summary": "Validar certificado mediante token público",
@@ -2748,6 +2769,9 @@
         "responses": {
           "200": {
             "description": "Certificado anulado"
+          },
+          "429": {
+            "description": "Límite de solicitudes excedido"
           }
         },
         "security": [
@@ -2769,6 +2793,9 @@
         "responses": {
           "200": {
             "description": "Archivo Excel con certificados"
+          },
+          "429": {
+            "description": "Límite de solicitudes excedido"
           }
         },
         "security": [
@@ -2829,6 +2856,9 @@
         "responses": {
           "200": {
             "description": "Archivo PDF"
+          },
+          "429": {
+            "description": "Límite de solicitudes excedido"
           }
         },
         "security": [
@@ -2914,6 +2944,9 @@
           },
           "400": {
             "description": "Datos o contraseña inválidos"
+          },
+          "429": {
+            "description": "Límite de solicitudes excedido"
           }
         },
         "security": [
@@ -2948,6 +2981,9 @@
           },
           "400": {
             "description": "Datos inválidos"
+          },
+          "429": {
+            "description": "Límite de solicitudes excedido"
           }
         },
         "security": [
@@ -2986,8 +3022,8 @@
           }
         },
         "responses": {
-          "200": {
-            "description": ""
+          "429": {
+            "description": "Límite de solicitudes excedido"
           }
         },
         "security": [
@@ -3208,8 +3244,8 @@
           }
         },
         "responses": {
-          "201": {
-            "description": ""
+          "429": {
+            "description": "Límite de solicitudes excedido"
           }
         },
         "security": [
@@ -3276,8 +3312,8 @@
           }
         },
         "responses": {
-          "200": {
-            "description": ""
+          "429": {
+            "description": "Límite de solicitudes excedido"
           }
         },
         "security": [

@@ -26,6 +26,7 @@ export type PermissionContext = {
   permission: PermissionCode;
   policy: AuthorizationPolicy;
   scopeId?: number;
+  includeUnscopedAudit?: boolean;
   resourceScopeIds: readonly number[];
   resourceScopes?: readonly { id: number; kind: ScopeKind }[];
 };
@@ -251,6 +252,10 @@ export class RbacAuthorizationService {
       permission,
       policy,
       scopeId,
+      ...(permission === 'auditoria.ver' && scopeId === undefined &&
+        scopes.some((scope) => scope.kind === 'GLOBAL' && policy.scopeIds.includes(scope.id))
+        ? { includeUnscopedAudit: true }
+        : {}),
       resourceScopeIds: resourceScopes.map(({ id }) => id),
       resourceScopes,
     };

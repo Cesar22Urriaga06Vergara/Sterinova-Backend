@@ -216,16 +216,7 @@ export class CotizacionesService {
       throw new BadRequestException(
         'La cotización debe incluir al menos un ítem',
       );
-    const cliente = await this.clientesService.findOne(dto.cliente_id, {
-      ...access,
-      policy: {
-        ...access.policy,
-        scopeIds: [
-          ...new Set([...access.policy.scopeIds, ...access.policy.ownScopeIds]),
-        ],
-        ownScopeIds: [],
-      },
-    });
+    const cliente = await this.clientesService.findOne(dto.cliente_id, access);
     if (cliente.activo === false) {
       throw new ConflictException(
         'No se puede crear una cotización para un cliente inactivo',
@@ -926,19 +917,7 @@ export class CotizacionesService {
           'Incluya nuevamente los ítems al cambiar el tipo de cotización',
         );
       if (dto.cliente_id !== undefined) {
-        const cliente = await this.clientesService.findOne(dto.cliente_id, {
-          ...access,
-          policy: {
-            ...access.policy,
-            scopeIds: [
-              ...new Set([
-                ...access.policy.scopeIds,
-                ...access.policy.ownScopeIds,
-              ]),
-            ],
-            ownScopeIds: [],
-          },
-        });
+        const cliente = await this.clientesService.findOne(dto.cliente_id, access);
         if (cliente.scope_id !== cotizacion.scope_id)
           throw new ForbiddenException(
             'No puede cambiar el cliente a otro ámbito; cree una cotización nueva en el ámbito correspondiente',

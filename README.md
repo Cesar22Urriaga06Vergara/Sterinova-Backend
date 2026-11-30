@@ -27,7 +27,7 @@ Para crear el primer administrador en un entorno local, ejecuta `npm run bootstr
 Las variables que el código lee realmente son:
 
 - Base de datos: `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_DATABASE`
-- Servidor HTTP: `PORT`, `CORS_ORIGINS`, `NODE_ENV`
+- Servidor HTTP: `PORT`, `CORS_ORIGINS`, `NODE_ENV`, `TRUSTED_PROXY_CIDRS` (opcional, lista de IP o CIDR separada por comas)
 - Seguridad: `JWT_SECRET`
 - Generación de PDF: `PDF_STORAGE_PATH`, `PDF_RENDER_BASE_URL`, `FRONTEND_INTERNAL_URL`, `PDF_RENDER_SECRET`, `PDF_RENDER_TIMEOUT_MS`
 - Administrador inicial: `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`

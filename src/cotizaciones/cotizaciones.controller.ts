@@ -77,6 +77,7 @@ export class CotizacionesController {
   }
 
   @Get('exportar')
+  @CriticalRateLimit(10)
   @ApiOperation({ summary: 'Exportar cotizaciones a Excel' })
   @ApiResponse({ status: 200, description: 'Archivo Excel con cotizaciones' })
   @RequirePermission('cotizaciones.exportar')
@@ -121,6 +122,7 @@ export class CotizacionesController {
   }
 
   @Get(':id/previsualizar')
+  @CriticalRateLimit(10)
   @RequirePermission('cotizaciones.previsualizar')
   @ApiOperation({ summary: 'Previsualizar cotización' })
   @ApiResponse({ status: 200, description: 'Contenido de la cotización' })
@@ -132,6 +134,7 @@ export class CotizacionesController {
   }
 
   @Post(':id/emitir')
+  @CriticalRateLimit(10)
   @RequirePermission('cotizaciones.emitir')
   @ApiOperation({ summary: 'Emitir cotización' })
   @ApiResponse({ status: 201, description: 'Cotización emitida' })
@@ -147,6 +150,7 @@ export class CotizacionesController {
   }
 
   @Get(':id/descargar')
+  @CriticalRateLimit(10)
   @RequirePermission('cotizaciones.descargar')
   @ApiOperation({ summary: 'Descargar PDF de cotización' })
   @ApiResponse({ status: 200, description: 'Archivo PDF' })
@@ -192,6 +196,7 @@ export class CotizacionesController {
   }
 
   @Put(':id/items/:itemId/imagen')
+  @CriticalRateLimit(5)
   @UseInterceptors(
     FileInterceptor('imagen', { limits: { fileSize: 5 * 1024 * 1024 } }),
   )
@@ -265,3 +270,4 @@ export class CotizacionesController {
     );
   }
 }
+import { CriticalRateLimit } from '../auth/critical-rate-limit.decorator.js';

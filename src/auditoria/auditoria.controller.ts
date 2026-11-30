@@ -22,7 +22,6 @@ export class AuditoriaController {
       usuario_id: query.usuario_id,
       desde: query.desde ? new Date(query.desde) : undefined,
       hasta: query.hasta ? new Date(query.hasta) : undefined,
-      scopeIds: request.rbac?.policy?.scopeIds,
-    });
+    }, request.rbac);
   }
 }

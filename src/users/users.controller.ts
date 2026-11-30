@@ -60,6 +60,7 @@ export class UsersController {
   }
 
   @Patch(':id/password/reset')
+  @CriticalRateLimit(5)
   @RequirePermission('usuarios.identidad.gestionar')
   @Header('Cache-Control', 'no-store')
   async resetPassword(
@@ -95,3 +96,4 @@ export class UsersController {
     throw new ForbiddenException('La eliminación de identidades no está autorizada; usa el cambio de estado');
   }
 }
+import { CriticalRateLimit } from '../auth/critical-rate-limit.decorator.js';

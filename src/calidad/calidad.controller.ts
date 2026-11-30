@@ -37,6 +37,7 @@ export class CalidadController {
   }
 
   @Post('aprobar')
+  @CriticalRateLimit(5)
   @ApiOperation({ summary: 'Aprobar ciclo' })
   @ApiResponse({ status: 201, description: 'Ciclo aprobado' })
   @ApiResponse({ status: 400, description: 'Datos o contraseña inválidos' })
@@ -56,6 +57,7 @@ export class CalidadController {
   }
 
   @Post('rechazar')
+  @CriticalRateLimit(5)
   @ApiOperation({ summary: 'Rechazar ciclo' })
   @ApiResponse({ status: 201, description: 'Ciclo rechazado' })
   @ApiResponse({ status: 400, description: 'Datos inválidos' })
@@ -75,6 +77,7 @@ export class CalidadController {
   }
 
   @Patch('ciclos/:id/autorizar-reproceso')
+  @CriticalRateLimit(10)
   @ApiOperation({ summary: 'Autorizar desde Calidad el reproceso de un ciclo rechazado' })
   @RequirePermission('calidad.aprobar')
   autorizarReproceso(@Param('id', ParseIntPipe) id: number, @Body() dto: AutorizarReprocesoDto, @Req() request: AuthenticatedRequest) {
@@ -87,3 +90,4 @@ export class CalidadController {
     return this.calidadService.findReprocesos(request.rbac);
   }
 }
+import { CriticalRateLimit } from '../auth/critical-rate-limit.decorator.js';

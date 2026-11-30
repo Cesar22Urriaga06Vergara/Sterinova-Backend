@@ -1,28 +1,42 @@
+import { ForbiddenException } from '@nestjs/common';
+import { In } from 'typeorm';
 import { AuditoriaService } from './auditoria.service.js';
 
-describe('AuditoriaService', () => {
-  it('returns paginated audit entries with entity, user, and date filters', async () => {
-    const entries = [{ id: 8, entidad: 'ciclo', usuario_id: 4 }];
-    const repository = {
-      findAndCount: vi.fn(async () => [entries, 1]),
-      create: vi.fn((value) => value),
-      save: vi.fn(async (value) => value),
-    };
-    const service = new AuditoriaService(repository as never);
+describe('Aislamiento SQL de auditoría', () => {
+  const findAndCount = vi.fn(async () => [[], 0]);
+  const service = new AuditoriaService({ findAndCount } as never);
+  const filters = { page: 1, limit: 10 };
+  const access = {
+    permission: 'auditoria.ver',
+    policy: { userId: 7, scopeIds: [1, 2], ownScopeIds: [3] },
+    resourceScopeIds: [2, 3],
+  } as const;
 
-    await expect(service.findAll({
-      page: 2,
-      limit: 10,
-      entidad: 'ciclo',
-      usuario_id: 4,
-      desde: new Date('2026-11-01T00:00:00.000Z'),
-      hasta: new Date('2026-11-06T23:59:59.999Z'),
-    })).resolves.toEqual({ data: entries, total: 1, page: 2, limit: 10, totalPages: 1 });
-    expect(repository.findAndCount).toHaveBeenCalledWith(expect.objectContaining({
-      skip: 10,
-      take: 10,
-      order: { created_at: 'DESC' },
-      where: expect.objectContaining({ entidad: 'ciclo', usuario_id: 4 }),
+  beforeEach(() => findAndCount.mockClear());
+
+  it('limita todos los ámbitos, incluso si la política contiene el ámbito global', async () => {
+    await service.findAll(filters, access);
+    expect(findAndCount).toHaveBeenCalledWith(expect.objectContaining({
+      where: [{ scope_id: In([1, 2]) }, { scope_id: In([3]), usuario_id: 7 }],
     }));
+  });
+
+  it('mantiene el filtro solicitado y el propietario como intersección', async () => {
+    await service.findAll({ ...filters, usuario_id: 9 }, access);
+    expect(findAndCount).toHaveBeenCalledWith(expect.objectContaining({
+      where: [{ scope_id: In([1, 2]), usuario_id: 9 }],
+    }));
+  });
+
+  it('devuelve vacío cuando un permiso OWN solicita otro usuario', async () => {
+    const own = { ...access, policy: { ...access.policy, scopeIds: [] } };
+    const result = await service.findAll({ ...filters, usuario_id: 9 }, own);
+    expect(result).toMatchObject({ data: [], total: 0 });
+    expect(findAndCount).not.toHaveBeenCalled();
+  });
+
+  it('deniega la consulta sin contexto antes de consultar SQL', async () => {
+    await expect(service.findAll(filters, undefined as never)).rejects.toBeInstanceOf(ForbiddenException);
+    expect(findAndCount).not.toHaveBeenCalled();
   });
 });

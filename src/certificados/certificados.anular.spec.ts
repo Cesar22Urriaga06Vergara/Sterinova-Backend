@@ -1,4 +1,5 @@
 import { CertificadosService } from './certificados.service.js';
+import { CicloEsterilizacion } from '../planta/entities/ciclo-esterilizacion.entity.js';
 
 const access = {
   permission: 'certificados.anular',
@@ -9,6 +10,7 @@ const access = {
 function setup() {
   const certificate = {
     id: 8,
+    ciclo_id: 12,
     estado: 'Aprobado',
     aprobador_id: 4,
     token_publico: 'TOKEN-8',
@@ -19,7 +21,8 @@ function setup() {
     findOne: vi.fn(async () => certificate),
     save: vi.fn(async (value) => value),
   };
-  const manager = { getRepository: vi.fn(() => repo) };
+  const cycleRepository = { findOne: vi.fn(async () => ({ scope_id: 2 })) };
+  const manager = { getRepository: vi.fn((entity) => entity === CicloEsterilizacion ? cycleRepository : repo) };
   const dataSource = { transaction: vi.fn(async (work) => work(manager)) };
   const auth = { verifyPassword: vi.fn(async () => true) };
   const audit = { create: vi.fn(async () => ({})) };
@@ -37,7 +40,7 @@ describe('CertificadosService.anular', () => {
     expect(certificate.motivo_anulacion).toBe('Error documental verificado');
     expect(certificate.anulado_por_id).toBe(7);
     expect(repo.save).toHaveBeenCalled();
-    expect(audit.create).toHaveBeenCalledWith(expect.objectContaining({ accion: 'anular', entidad_id: 8 }), manager);
+    expect(audit.create).toHaveBeenCalledWith(expect.objectContaining({ accion: 'anular', entidad_id: 8, scope_id: 2 }), manager);
     expect((await service.validarToken('TOKEN-8')).estado).toBe('Anulado');
     expect((await service.validarToken('TOKEN-8')).valido).toBe(false);
   });

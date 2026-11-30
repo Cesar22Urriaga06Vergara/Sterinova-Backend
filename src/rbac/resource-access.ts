@@ -2,6 +2,13 @@ import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import { In, type FindOptionsWhere, type ObjectLiteral } from 'typeorm';
 import type { PermissionContext } from './rbac-authorization.service.js';
 
+/** Shared resources have no owner column, so only full-scope grants apply. */
+export function sharedScopeIds(context: PermissionContext): readonly number[] {
+  if (!context?.policy.userId || !context.policy.scopeIds.length)
+    throw new ForbiddenException('Se requiere un permiso de ámbito para el catálogo compartido');
+  return context.policy.scopeIds;
+}
+
 /** SQL predicates: branches remain independent; empty grants always deny. */
 export function resourceWhere<T extends ObjectLiteral>(context: PermissionContext, base: FindOptionsWhere<T> = {}, owner = 'creador_id'): FindOptionsWhere<T>[] {
   if (!context?.policy.userId) throw new ForbiddenException('Falta contexto de autorización');

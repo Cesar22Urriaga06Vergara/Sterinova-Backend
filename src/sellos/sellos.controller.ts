@@ -41,34 +41,36 @@ export class SellosController {
   }
 
   @Post()
+  @CriticalRateLimit(5)
   @UseInterceptors(FileInterceptor('imagen', { limits: { fileSize: 5 * 1024 * 1024 } }))
   @RequirePermission('sellos.crear')
   create(
     @Body() dto: CreateSelloCertificacionDto,
-    @UploadedFile() file?: UploadedImage,
-    @Req() request?: RbacRequest,
+    @UploadedFile() file: UploadedImage | undefined,
+    @Req() request: RbacRequest,
   ) {
     return this.sellosService.create(
       dto,
       file,
-      request?.rbac,
+      request.rbac,
     );
   }
 
   @Patch(':id')
+  @CriticalRateLimit(5)
   @UseInterceptors(FileInterceptor('imagen', { limits: { fileSize: 5 * 1024 * 1024 } }))
   @RequirePermission('sellos.editar')
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateSelloCertificacionDto,
-    @UploadedFile() file?: UploadedImage,
-    @Req() request?: RbacRequest,
+    @UploadedFile() file: UploadedImage | undefined,
+    @Req() request: RbacRequest,
   ) {
     return this.sellosService.update(
       id,
       dto,
       file,
-      request?.rbac,
+      request.rbac,
     );
   }
 
@@ -76,9 +78,10 @@ export class SellosController {
   @RequirePermission('sellos.desactivar')
   deactivate(
     @Param('id', ParseIntPipe) id: number,
-    @Req() request?: RbacRequest,
+    @Req() request: RbacRequest,
   ) {
-    return this.sellosService.deactivate(id, request?.rbac);
+    return this.sellosService.deactivate(id, request.rbac);
   }
 
 }
+import { CriticalRateLimit } from '../auth/critical-rate-limit.decorator.js';

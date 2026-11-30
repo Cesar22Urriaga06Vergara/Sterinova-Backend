@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Between, In, LessThanOrEqual, MoreThanOrEqual, type EntityManager, type Repository } from 'typeorm';
+import { Between, IsNull, LessThanOrEqual, MoreThanOrEqual, type EntityManager, type FindOptionsWhere, type Repository } from 'typeorm';
+import { resourceWhere } from '../rbac/resource-access.js';
+import type { PermissionContext } from '../rbac/rbac-authorization.service.js';
 import { Auditoria, AccionAuditoria } from './entities/auditoria.entity.js';
 
 export type CreateAuditoriaEntry = {
@@ -19,7 +21,6 @@ export type AuditoriaFilters = {
   usuario_id?: number;
   desde?: Date;
   hasta?: Date;
-  scopeIds?: readonly number[];
 };
 
 @Injectable()
@@ -42,26 +43,28 @@ export class AuditoriaService {
     }));
   }
 
-  async findAll(filters: AuditoriaFilters) {
-    const where: Record<string, unknown> = {};
-    if (filters.entidad) where.entidad = filters.entidad;
-    if (filters.usuario_id !== undefined) where.usuario_id = filters.usuario_id;
-    if (filters.scopeIds && !filters.scopeIds.includes(1)) {
-      where.scope_id = In(filters.scopeIds);
-    }
+  async findAll(filters: AuditoriaFilters, access: PermissionContext) {
+    const criteria: FindOptionsWhere<Auditoria> = {};
+    if (filters.entidad) criteria.entidad = filters.entidad;
+    if (filters.usuario_id !== undefined) criteria.usuario_id = filters.usuario_id;
     if (filters.desde && filters.hasta) {
-      where.created_at = Between(filters.desde, filters.hasta);
+      criteria.created_at = Between(filters.desde, filters.hasta);
     } else if (filters.desde) {
-      where.created_at = MoreThanOrEqual(filters.desde);
+      criteria.created_at = MoreThanOrEqual(filters.desde);
     } else if (filters.hasta) {
-      where.created_at = LessThanOrEqual(filters.hasta);
+      criteria.created_at = LessThanOrEqual(filters.hasta);
     }
-    const [data, total] = await this.auditoriaRepository.findAndCount({
+    const where = resourceWhere<Auditoria>(access, criteria, 'usuario_id')
+      .filter((branch) => filters.usuario_id === undefined || branch.usuario_id === filters.usuario_id);
+    if (access.includeUnscopedAudit) where.push({ ...criteria, scope_id: IsNull() });
+
+    // TypeORM treats an empty OR array as no restriction.
+    const [data, total] = where.length ? await this.auditoriaRepository.findAndCount({
       where,
       skip: (filters.page - 1) * filters.limit,
       take: filters.limit,
       order: { created_at: 'DESC' },
-    });
+    }) : [[], 0];
     return {
       data,
       total,

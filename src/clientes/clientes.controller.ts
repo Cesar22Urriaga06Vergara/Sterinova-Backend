@@ -33,6 +33,7 @@ export class ClientesController {
   }
 
   @Post('bulk')
+  @CriticalRateLimit(5)
   @ApiOperation({ summary: 'Crear clientes en lote' })
   @ApiResponse({ status: 201, description: 'Clientes procesados' })
   @RequirePermission('clientes.importar')
@@ -85,3 +86,4 @@ export class ClientesController {
     return this.clientesService.remove(id, request.rbac);
   }
 }
+import { CriticalRateLimit } from '../auth/critical-rate-limit.decorator.js';

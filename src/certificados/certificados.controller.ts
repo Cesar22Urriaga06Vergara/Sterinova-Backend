@@ -8,7 +8,7 @@ import { PdfGeneratorService } from '../pdf/pdf-generator.service.js';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { AuditoriaService } from '../auditoria/auditoria.service.js';
 import { AccionAuditoria } from '../auditoria/entities/auditoria.entity.js';
-import { Throttle } from '@nestjs/throttler';
+import { CriticalRateLimit } from '../auth/critical-rate-limit.decorator.js';
 import * as XLSX from '@e965/xlsx';
 import { AnularCertificadoDto } from './dto/anular-certificado.dto.js';
 
@@ -34,7 +34,7 @@ export class CertificadosController {
 
   @Get('validar/:token')
   @Public()
-  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @CriticalRateLimit(5)
   @ApiOperation({ summary: 'Validar certificado mediante token público' })
   @ApiResponse({ status: 200, description: 'Resultado de validación' })
   @ApiResponse({ status: 404, description: 'Certificado no encontrado o inválido' })
@@ -43,6 +43,7 @@ export class CertificadosController {
   }
 
   @Patch(':id/anular')
+  @CriticalRateLimit(5)
   @ApiOperation({ summary: 'Anular certificado aprobado con motivo y confirmación de contraseña' })
   @ApiResponse({ status: 200, description: 'Certificado anulado' })
   @RequirePermission('certificados.anular')
@@ -51,6 +52,7 @@ export class CertificadosController {
   }
 
   @Get('exportar')
+  @CriticalRateLimit(10)
   @ApiOperation({ summary: 'Exportar certificados a Excel' })
   @ApiResponse({ status: 200, description: 'Archivo Excel con certificados' })
   @RequirePermission('certificados.exportar')
@@ -85,6 +87,7 @@ export class CertificadosController {
   }
 
   @Get(':id/descargar')
+  @CriticalRateLimit(10)
   @ApiOperation({ summary: 'Descargar PDF de certificado' })
   @ApiResponse({ status: 200, description: 'Archivo PDF' })
   @RequirePermission('certificados.descargar')
@@ -98,6 +101,7 @@ export class CertificadosController {
     response.setHeader('Content-Disposition', `attachment; filename="certificado-${certificate.consecutivo}.pdf"`);
     return response.end(pdf, () => {
       void this.auditoriaService.create({
+        scope_id: certificate.cicloEsterilizacion?.scope_id ?? undefined,
         usuario_id: request.user.id,
         entidad: 'certificado',
         entidad_id: certificate.id,

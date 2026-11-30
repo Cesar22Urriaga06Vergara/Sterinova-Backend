@@ -100,6 +100,7 @@ export class LogisticaController {
   }
 
   @Get('ordenes/:id/pdf')
+  @CriticalRateLimit(10)
   @ScopedPermissions()
   @RequirePermission('logistica.ordenes.ver')
   async descargarPdf(
@@ -220,3 +221,4 @@ export class LogisticaController {
       request.user.id, request.rbac);
   }
 }
+import { CriticalRateLimit } from '../auth/critical-rate-limit.decorator.js';

@@ -9,6 +9,7 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { Repository } from 'typeorm';
 import type { PermissionContext } from '../rbac/rbac-authorization.service.js';
+import { sharedScopeIds } from '../rbac/resource-access.js';
 import { SelloCertificacion } from './entities/sello-certificacion.entity.js';
 import { CreateSelloCertificacionDto } from './dto/create-sello-certificacion.dto.js';
 import { UpdateSelloCertificacionDto } from './dto/update-sello-certificacion.dto.js';
@@ -53,15 +54,17 @@ export class SellosService {
     private readonly sellosRepository: Repository<SelloCertificacion>,
   ) {}
 
-  async findAll(_context: PermissionContext): Promise<SelloCertificacion[]> {
+  async findAll(context: PermissionContext): Promise<SelloCertificacion[]> {
+    sharedScopeIds(context);
     return this.sellosRepository.find({ order: { orden: 'ASC', id: 'ASC' } });
   }
 
   async create(
     dto: CreateSelloCertificacionDto,
-    file?: UploadedImage,
-    _context?: PermissionContext,
+    file: UploadedImage | undefined,
+    context: PermissionContext,
   ): Promise<SelloCertificacion> {
+    sharedScopeIds(context);
     if (!file?.buffer?.length) throw new BadRequestException('La imagen del sello es obligatoria');
     const imagen_key = await this.saveImage(file);
     try {
@@ -82,9 +85,10 @@ export class SellosService {
   async update(
     id: number,
     dto: UpdateSelloCertificacionDto,
-    file?: UploadedImage,
-    _context?: PermissionContext,
+    file: UploadedImage | undefined,
+    context: PermissionContext,
   ): Promise<SelloCertificacion> {
+    sharedScopeIds(context);
     const sello = await this.findOne(id);
     if (dto.nombre_norma !== undefined) sello.nombre_norma = dto.nombre_norma.trim();
     if (dto.numero_licencia !== undefined) sello.numero_licencia = dto.numero_licencia.trim();
@@ -102,13 +106,15 @@ export class SellosService {
     }
   }
 
-  async deactivate(id: number, _context?: PermissionContext): Promise<SelloCertificacion> {
+  async deactivate(id: number, context: PermissionContext): Promise<SelloCertificacion> {
+    sharedScopeIds(context);
     const sello = await this.findOne(id);
     sello.activo = false;
     return this.sellosRepository.save(sello);
   }
 
-  async getImage(id: number, _context: PermissionContext): Promise<{ buffer: Buffer; mimeType: string }> {
+  async getImage(id: number, context: PermissionContext): Promise<{ buffer: Buffer; mimeType: string }> {
+    sharedScopeIds(context);
     const sello = await this.findOne(id);
     const resolvedPath = path.resolve(this.storagePath, sello.imagen_key);
     if (!resolvedPath.startsWith(`${this.storagePath}${path.sep}`)) {

@@ -1,4 +1,6 @@
 import { RemoveLegacyUserRole1794484800000 } from './migrations/1794484800000-RemoveLegacyUserRole.js';
+import { EnforceOrderDriverScope1796800000000 } from './migrations/1796800000000-EnforceOrderDriverScope.js';
+import { EnforceOrderCycleScope1796900000000 } from './migrations/1796900000000-EnforceOrderCycleScope.js';
 import { AddBackendRoleSchema1794312000000 } from './migrations/1794312000000-AddBackendRoleSchema.js';
 import { BridgeLegacyUserAdministration1794398400000 } from './migrations/1794398400000-BridgeLegacyUserAdministration.js';
 import { UnifyUserRoleAssignments1794312002000 } from './migrations/1794312002000-UnifyUserRoleAssignments.js';
@@ -99,4 +101,6 @@ export const DATABASE_MIGRATIONS = [
   ReprocessApprovals1796500000000,
   EnablePlantReprocessApproval1796600000000,
   AddClienteActivo1796700000000,
+  EnforceOrderDriverScope1796800000000,
+  EnforceOrderCycleScope1796900000000,
 ];

@@ -162,12 +162,17 @@ export class CertificadosService {
       if (certificate.aprobador_id === usuarioId) {
         throw new ForbiddenException('Quien aprobó el ciclo no puede anular su certificado');
       }
+      const cycle = await manager.getRepository(CicloEsterilizacion).findOne({
+        where: { id: certificate.ciclo_id },
+        select: { scope_id: true },
+      });
       certificate.estado = 'Anulado';
       certificate.motivo_anulacion = motivo;
       certificate.anulado_por_id = usuarioId;
       certificate.anulado_at = new Date();
       const saved = await repository.save(certificate);
       await this.auditoriaService.create({
+        scope_id: cycle?.scope_id ?? undefined,
         usuario_id: usuarioId,
         entidad: 'certificado',
         entidad_id: id,

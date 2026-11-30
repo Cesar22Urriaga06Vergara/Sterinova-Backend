@@ -42,6 +42,7 @@ export class ProductosController {
   }
 
   @Post('importar-excel')
+  @CriticalRateLimit(5)
   @UseInterceptors(FileInterceptor('archivo', { limits: { fileSize: 10 * 1024 * 1024 } }))
   @RequirePermission('productos.gestionar')
   @ApiOperation({ summary: 'Importar insumos desde un archivo Excel .xlsx' })
@@ -117,3 +118,4 @@ export class ProductosController {
     return this.productosService.updateStatus(id, dto.activo, request.rbac);
   }
 }
+import { CriticalRateLimit } from '../auth/critical-rate-limit.decorator.js';

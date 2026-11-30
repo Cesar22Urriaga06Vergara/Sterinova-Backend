@@ -51,6 +51,7 @@ export class CalidadService {
       cycle.reproceso_calidad_motivo = motivo;
       const saved = await repository.save(cycle);
       await this.auditoriaService.create({
+        scope_id: cycle.scope_id ?? undefined,
         usuario_id: usuarioId,
         entidad: 'ciclo',
         entidad_id: id,
@@ -176,6 +177,7 @@ export class CalidadService {
         await cycleRepository.save(cycle);
         await this.auditoriaService.create(
           {
+            scope_id: cycle.scope_id ?? undefined,
             usuario_id: aprobadorId,
             entidad: 'ciclo',
             entidad_id: cycle.id,
@@ -191,6 +193,7 @@ export class CalidadService {
         );
         await this.auditoriaService.create(
           {
+            scope_id: cycle.scope_id ?? undefined,
             usuario_id: aprobadorId,
             entidad: 'certificado',
             entidad_id: certificate.id,
@@ -294,6 +297,7 @@ export class CalidadService {
         const saved = await cycleRepository.save(cycle);
         await this.auditoriaService.create(
           {
+            scope_id: cycle.scope_id ?? undefined,
             usuario_id: revisorId,
             entidad: 'ciclo',
             entidad_id: cycle.id,

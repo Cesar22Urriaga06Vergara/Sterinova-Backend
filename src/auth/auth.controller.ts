@@ -12,7 +12,7 @@ import { AuthService } from './auth.service.js';
 import { RbacAuthorizationService } from '../rbac/rbac-authorization.service.js';
 import { LoginDto } from './dto/login.dto.js';
 import { Public } from './decorators/public.decorator.js';
-import { Throttle } from '@nestjs/throttler';
+import { CriticalRateLimit } from './critical-rate-limit.decorator.js';
 import {
   ApiBearerAuth,
   ApiHeader,
@@ -71,11 +71,10 @@ export class AuthController {
 
   @Post('login')
   @Public()
-  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @CriticalRateLimit(5)
   @ApiOperation({ summary: 'Iniciar sesión' })
   @ApiResponse({ status: 200, description: 'Token de acceso emitido' })
   @ApiResponse({ status: 401, description: 'Credenciales inválidas' })
-  @ApiResponse({ status: 429, description: 'Límite de intentos excedido' })
   async login(@Body() loginDto: LoginDto, @Req() request: LoginRequest) {
     const user = await this.authService.validateUser(
       loginDto.email,
@@ -112,7 +111,7 @@ export class AuthController {
 
   @Post('password/reset')
   @Public()
-  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @CriticalRateLimit(5)
   @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Completar restablecimiento con token de un solo uso' })
   @ApiResponse({ status: 200, description: 'Contraseña actualizada' })

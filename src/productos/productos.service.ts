@@ -7,7 +7,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, IsNull, Like, Repository } from 'typeorm';
 import type { PermissionContext } from '../rbac/rbac-authorization.service.js';
-import { creationScope } from '../rbac/resource-access.js';
+import { creationScope, sharedScopeIds } from '../rbac/resource-access.js';
 import { TipoServicioCotizacion } from '../common/tipo-servicio-cotizacion.js';
 import {
   CategoriaProducto,
@@ -109,7 +109,7 @@ export class ProductosService {
       ? dto.categoria ?? CategoriaProducto.GENERAL
       : dto.categoria;
     const producto = this.productosRepository.create({
-      scope_id: creationScope(access),
+      scope_id: this.managementScope(access),
       tipo_servicio: dto.tipo_servicio,
       tipo_item: dto.tipo_item,
       categoria: validateCategory(dto.tipo_servicio, dto.tipo_item, categoria),
@@ -127,7 +127,7 @@ export class ProductosService {
   }
 
   async importExcel(buffer: Buffer, access: PermissionContext): Promise<ImportExcelSummary> {
-    const scopeId = creationScope(access);
+    const scopeId = this.managementScope(access);
     const summary: ImportExcelSummary = { created: 0, updated: 0, errors: [] };
     let rows: unknown[][];
     try {
@@ -203,7 +203,7 @@ export class ProductosService {
   }
 
   findAll(access: PermissionContext, tipoItem?: TipoItemCatalogo): Promise<Producto[]> {
-    const scopeIds = this.scopeIds(access);
+    const scopeIds = sharedScopeIds(access);
     return this.productosRepository.find({
       where: { scope_id: In(scopeIds), ...(tipoItem ? { tipo_item: tipoItem } : {}) },
       order: { tipo_servicio: 'ASC', categoria: 'ASC', descripcion: 'ASC' },
@@ -301,7 +301,7 @@ export class ProductosService {
     access: PermissionContext,
   ): Promise<Producto> {
     const producto = await this.productosRepository.findOne({
-      where: { id, scope_id: In(this.scopeIds(access)) },
+      where: { id, scope_id: In(sharedScopeIds(access)) },
     });
     if (!producto)
       throw new NotFoundException(`Producto #${id} no encontrado`);
@@ -313,6 +313,11 @@ export class ProductosService {
     if (!scopeIds.length)
       throw new ForbiddenException('Sin ámbito autorizado para el catálogo');
     return scopeIds;
+  }
+
+  private managementScope(access: PermissionContext): number {
+    const scopeIds = sharedScopeIds(access);
+    return creationScope({ ...access, policy: { ...access.policy, scopeIds, ownScopeIds: [] } });
   }
 
   private validateSegmentFields(
