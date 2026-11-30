@@ -12,7 +12,9 @@ import { SolicitudAnulacion } from '../cotizaciones/entities/solicitud-anulacion
 import { CotizacionItem } from '../cotizaciones/entities/cotizacion-item.entity.js';
 import { OrdenServicio } from '../ordenes-servicio/entities/orden-servicio.entity.js';
 import { CicloEsterilizacion } from '../planta/entities/ciclo-esterilizacion.entity.js';
+import { CicloMaterialProcesado } from '../planta/entities/ciclo-material-procesado.entity.js';
 import { CertificadoEsterilizacion } from '../certificados/entities/certificado-esterilizacion.entity.js';
+import { CertificadoCorreo } from '../certificados/entities/certificado-correo.entity.js';
 import { SecuenciaConsecutivos } from '../documentos/entities/secuencia-consecutivos.entity.js';
 import { FormatosDocumentales } from '../formatos-documentales/entities/formatos-documentales.entity.js';
 import { FormatoVersiones } from '../formatos-documentales/entities/formato-versiones.entity.js';
@@ -45,7 +47,9 @@ export const STERINOVA_ENTITIES = [
   CotizacionItem,
   OrdenServicio,
   CicloEsterilizacion,
+  CicloMaterialProcesado,
   CertificadoEsterilizacion,
+  CertificadoCorreo,
   SecuenciaConsecutivos,
   FormatosDocumentales,
   FormatoVersiones,

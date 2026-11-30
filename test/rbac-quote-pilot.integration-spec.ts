@@ -21,7 +21,15 @@ import request from 'supertest';
 import { STERINOVA_ENTITIES } from '../src/database/entities.js';
 import { DATABASE_MIGRATIONS } from '../src/database/migration-registry.js';
 import { User } from '../src/users/entities/user.entity.js';
-import { UserRole } from './fixtures/legacy-user-role.js';
+
+const commercialConditions = {
+  tiempo_despacho: 'Dos días hábiles',
+  transporte: 'Entrega de prueba',
+  forma_pago: 'Contado',
+  validez_oferta: '30 días',
+  precio_incluye: 'Servicio de prueba',
+  precio_no_incluye: 'Servicios adicionales',
+};
 import { Cliente } from '../src/clientes/entities/cliente.entity.js';
 import { Cotizacion } from '../src/cotizaciones/entities/cotizacion.entity.js';
 import { TipoServicioCotizacion } from '../src/cotizaciones/entities/tipo-servicio.enum.js';
@@ -49,6 +57,7 @@ describe('Cotizaciones pilot with real JWT, RBAC, repositories and MariaDB', () 
   let quoteB: Cotizacion;
   let quoteOther: Cotizacion;
   let clientId: number;
+  let operationalClientId: number;
   let localPlan: LocalRbacPilotPlan;
   let sealRoot:string;
   const database = `sterinova_pilot_test_${randomBytes(8).toString('hex')}`;
@@ -98,9 +107,7 @@ describe('Cotizaciones pilot with real JWT, RBAC, repositories and MariaDB', () 
       password: process.env.RBAC_TEST_PASSWORD ?? '',
       database,
       entities: STERINOVA_ENTITIES,
-      // Historical quote pilot fixtures deliberately exercise pre-unification direct provisioning.
-      // Current procedure/guards are covered by scripts/verify-rbac-unification.mjs.
-      migrations: DATABASE_MIGRATIONS.filter(migration => !['UnifyUserRoleAssignments1794312002000', 'BridgeLegacyUserAdministration1794398400000'].includes(migration.name)),
+      migrations: DATABASE_MIGRATIONS,
       migrationsTableName: 'typeorm_migrations',
       migrationsTransactionMode: 'each' as const,
       synchronize: false,
@@ -108,30 +115,35 @@ describe('Cotizaciones pilot with real JWT, RBAC, repositories and MariaDB', () 
     };
     source = await new DataSource(options).initialize();
     await source.runMigrations();
-    await source.query('ALTER TABLE usuarios ADD COLUMN rbac_version INT NOT NULL DEFAULT 0');
+    // Provision the commercial approval exercised by this fixture explicitly.
+    await source.query("UPDATE rbac_permissions SET active=1 WHERE code='cotizaciones.aprobar_interna'");
     await source.query(
       "INSERT INTO rbac_scopes (id,code,name,kind,parent_id) VALUES (10,'ventas','Ventas','DEPARTMENT',1),(20,'otra-area','Otra área','DEPARTMENT',1)",
     );
     const users = source.getRepository(User);
     const records: Record<string, User> = {};
-    for (const [key, role] of Object.entries({
-      advisorA: UserRole.COMERCIAL,
-      advisorB: UserRole.COMERCIAL,
-      root: UserRole.ADMIN,
-      legacyAdmin: UserRole.ADMIN,
-      logistica: UserRole.LOGISTICA,
-      calidad: UserRole.CALIDAD,
-    })) {
+    for (const key of ['advisorA', 'advisorB', 'approver', 'root', 'legacyAdmin', 'logistica', 'calidad']) {
       records[key] = await users.save(
         users.create({
           nombre: key,
           email: `${key}@example.test`,
           password_hash: 'not-used-for-login',
-          rol: role,
           activo: true,
         }),
       );
     }
+    const roleRows: { id: number; code: string }[] = await source.query('SELECT id, code FROM rbac_roles');
+    const roleIds = new Map(roleRows.map(({ id, code }) => [code, id]));
+    const assign = (target: User, scope_id: number, codes: readonly string[], actor: number | null) =>
+      source.query('CALL rbac_set_user_roles(?,?,?,0)', [
+        target.id, JSON.stringify(codes.map((code) => ({ role_id: roleIds.get(code), scope_id }))), actor,
+      ]);
+    await assign(records.root, 1, ['superadmin'], null);
+    await assign(records.advisorA, 10, ['comercial', 'emisor_comercial'], records.root.id);
+    await assign(records.advisorB, 10, ['comercial'], records.root.id);
+    await assign(records.approver, 10, ['admin_comercial'], records.root.id);
+    await assign(records.logistica, 20, ['logistica', 'admin_logistica'], records.root.id);
+    await assign(records.calidad, 20, ['calidad'], records.root.id);
     localPlan = {
       targetDatabase: database,
       owner: { userId: records.root.id, expectedEmail: records.root.email },
@@ -139,21 +151,12 @@ describe('Cotizaciones pilot with real JWT, RBAC, repositories and MariaDB', () 
         {
           code: 'ventas',
           name: 'Ventas',
-          assignments: [
-            {
-              userId: records.advisorA.id,
-              roles: ['comercial', 'emisor_comercial'],
-            },
-            { userId: records.advisorB.id, roles: ['comercial'] },
-          ],
+          assignments: [],
         },
         {
           code: 'otra-area',
           name: 'Otra área',
-          assignments: [
-            { userId: records.logistica.id, roles: ['logistica'] },
-            { userId: records.calidad.id, roles: ['calidad'] },
-          ],
+          assignments: [],
         },
       ],
       quotes: {
@@ -170,8 +173,14 @@ describe('Cotizaciones pilot with real JWT, RBAC, repositories and MariaDB', () 
       telefono: '000',
       email: '',
       direccion: 'Dirección de prueba',
+      scope_id: 10,
+      creador_id: records.advisorA.id,
     });
     clientId = client.id;
+    operationalClientId = (await source.getRepository(Cliente).save({
+      razon_social: 'Cliente operativo de prueba', nit: 'PILOT-002', contacto: 'Prueba',
+      telefono: '000', email: '', direccion: 'Prueba', scope_id: 20, creador_id: records.logistica.id,
+    })).id;
     const quotes = source.getRepository(Cotizacion);
     for (const [name, creator, scope] of [
       ['A', records.advisorA.id, 10],
@@ -181,6 +190,7 @@ describe('Cotizaciones pilot with real JWT, RBAC, repositories and MariaDB', () 
       const quote = await quotes.save(
         quotes.create({
           consecutivo: `PILOT-${name}`,
+          ...commercialConditions,
           cliente_id: client.id,
           creador_id: creator,
           scope_id: scope,
@@ -204,7 +214,9 @@ describe('Cotizaciones pilot with real JWT, RBAC, repositories and MariaDB', () 
     }
     sealRoot=await mkdtemp(path.join(tmpdir(),'sterinova-hito4-pilot-seal-'));
     await writeFile(path.join(sealRoot,'icontec.png'),Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jWZkAAAAASUVORK5CYII=','base64'));
-    await source.query("INSERT INTO sellos_certificacion (nombre_norma,numero_licencia,imagen_key,activo,orden) VALUES ('ICONTEC','TEST','icontec.png',1,0)");
+    await source.query("INSERT INTO sellos_certificacion (nombre_norma,numero_licencia,imagen_key,activo,orden,aplica_a) VALUES ('ICONTEC','TEST','icontec.png',1,0,?)", [
+      JSON.stringify(['COTIZACION:LAVANDERIA', 'COTIZACION:INSUMOS', 'COTIZACION:INDUSTRIAL_ETO']),
+    ]);
     await users.update(records.calidad.id,{password_hash:await bcrypt.hash('quality-test-pass',4)});
     const secret = 'isolated-rbac-pilot-secret-at-least-32-characters';
     const module = await Test.createTestingModule({
@@ -250,7 +262,7 @@ describe('Cotizaciones pilot with real JWT, RBAC, repositories and MariaDB', () 
     tokens = Object.fromEntries(
       Object.entries(records).map(([key, user]) => [
         key,
-        `Bearer ${app.get(JwtService).sign({ sub: user.id, rol: user.rol, email: user.email })}`,
+        `Bearer ${app.get(JwtService).sign({ sub: user.id, email: user.email, password_version: user.password_version })}`,
       ]),
     );
   }, 40_000);
@@ -311,7 +323,7 @@ describe('Cotizaciones pilot with real JWT, RBAC, repositories and MariaDB', () 
       await request(app.getHttpServer())
         .delete(`/cotizaciones/${id}`)
         .set('Authorization', tokens.advisorA)
-        .expect(404);
+        .expect(403);
     }
   });
   it('requires global RBAC for users while keeping other unmigrated modules under legacy protection', async () => {
@@ -381,6 +393,7 @@ describe('Cotizaciones pilot with real JWT, RBAC, repositories and MariaDB', () 
       .set('Authorization', tokens.advisorA)
       .expect(404);
     expect(pdf.generate).not.toHaveBeenCalled();
+    await approveQuote(quoteA.id, 1);
     await request(app.getHttpServer())
       .post(`/cotizaciones/${quoteA.id}/emitir`)
       .set('Authorization', tokens.advisorA)
@@ -480,6 +493,7 @@ describe('Cotizaciones pilot with real JWT, RBAC, repositories and MariaDB', () 
         .send({ [field]: 0 })
         .expect(400);
     }
+    await approveQuote(before.body.id, before.body.version);
     const emitted = await request(app.getHttpServer())
       .post(`/cotizaciones/${before.body.id}/emitir`)
       .set('Authorization', tokens.advisorA)
@@ -533,6 +547,8 @@ describe('Cotizaciones pilot with real JWT, RBAC, repositories and MariaDB', () 
       telefono: '000',
       email: '',
       direccion: 'Nueva direccion',
+      scope_id: 10,
+      creador_id: quoteB.creador_id,
     });
     const replacement = {
       version: 1,
@@ -649,7 +665,7 @@ describe('Cotizaciones pilot with real JWT, RBAC, repositories and MariaDB', () 
         .expect(409);
       await request(http)
         .post(`/cotizaciones/${id}/aprobar`)
-        .set('Authorization', tokens.advisorB)
+        .set('Authorization', tokens.approver)
         .send({ version: 2 })
         .expect(409);
     }
@@ -716,7 +732,7 @@ describe('Cotizaciones pilot with real JWT, RBAC, repositories and MariaDB', () 
     const http = app.getHttpServer();
     await request(http)
       .post(`/cotizaciones/${quoteOther.id}/aprobar`)
-      .set('Authorization', tokens.advisorA)
+      .set('Authorization', tokens.approver)
       .send({ version: 1 })
       .expect(404);
     await request(http)
@@ -726,12 +742,12 @@ describe('Cotizaciones pilot with real JWT, RBAC, repositories and MariaDB', () 
       .expect(403);
     await request(http)
       .post(`/cotizaciones/${quoteB.id}/aprobar`)
-      .set('Authorization', tokens.advisorB)
+      .set('Authorization', tokens.approver)
       .send({ version: 1 })
       .expect(409);
     await request(http)
       .post(`/cotizaciones/${quoteB.id}/aprobar`)
-      .set('Authorization', tokens.advisorB)
+      .set('Authorization', tokens.approver)
       .send({ version: 2 })
       .expect(201);
     await request(http)
@@ -761,12 +777,13 @@ describe('Cotizaciones pilot with real JWT, RBAC, repositories and MariaDB', () 
       })
       .expect(201);
     const id = created.body.id;
+    const approval = await approveQuote(id, created.body.version);
     const [edit, emission] = await Promise.all([
       request(http)
         .put(`/cotizaciones/${id}`)
         .set('Authorization', tokens.advisorA)
         .send({
-          version: 1,
+          version: approval.body.version,
           items: [{
             descripcion: 'Despues',
             tipo_item: 'PRODUCTO',
@@ -781,7 +798,7 @@ describe('Cotizaciones pilot with real JWT, RBAC, repositories and MariaDB', () 
         .post(`/cotizaciones/${id}/emitir`)
         .set('Authorization', tokens.advisorA),
     ]);
-    expect([200, 409]).toContain(edit.status);
+    expect(edit.status).toBe(409);
     expect(emission.status).toBe(201);
     const saved = await source
       .getRepository(Cotizacion)
@@ -803,10 +820,11 @@ describe('Cotizaciones pilot with real JWT, RBAC, repositories and MariaDB', () 
   });
 
   it('applies permission revocation to the next request without legacy fallback', async () => {
-    await source.query(
-      'UPDATE rbac_user_role_assignments SET active=0 WHERE user_id=?',
-      [quoteA.creador_id],
-    );
+    const [role] = await source.query("SELECT id FROM rbac_roles WHERE code='operador_logistica'");
+    const { sub: actor } = app.get(JwtService).decode(tokens.root.slice(7));
+    await source.query('CALL rbac_set_user_roles(?,?,?,NULL)', [
+      quoteA.creador_id, JSON.stringify([{ role_id: role.id, scope_id: 20 }]), actor,
+    ]);
     await request(app.getHttpServer())
       .get('/cotizaciones')
       .set('Authorization', tokens.advisorA)
@@ -854,28 +872,47 @@ describe('Cotizaciones pilot with real JWT, RBAC, repositories and MariaDB', () 
       await source.query('SELECT COUNT(*) AS total FROM rbac_platform_owner'),
     ).toEqual([{ total: '1' }]);
   });
+  async function approveQuote(id: number, version: number) {
+    await source.getRepository(Cotizacion).update(id, commercialConditions);
+    return request(app.getHttpServer()).post(`/cotizaciones/${id}/aprobar`)
+      .set('Authorization', tokens.approver).send({ version }).expect(201);
+  }
+
+  type FixtureOrder = { id: number; materiales: { id: number; cantidad: number | string }[] };
+  function receiveInPlant(order: FixtureOrder) {
+    return request(app.getHttpServer()).put(`/logistica/ordenes/${order.id}/estado`)
+      .set('Authorization', tokens.logistica)
+      .send({ estado: 'EN_PLANTA', evento: {
+        responsable: 'Recepción de prueba', recibido_por: 'Operador de prueba',
+        materiales: order.materiales.map(({ id, cantidad }) => ({ material_id: id, cantidad: Number(cantidad), cajas: 1 })),
+      } }).expect(200);
+  }
+  function processedMaterials(order: FixtureOrder) {
+    return order.materiales.map(({ id, cantidad }) => ({ material_id: id, cantidad: Number(cantidad) }));
+  }
+
   async function operationalOrder(tipo:'INDUSTRIAL_ETO'|'INSTITUCIONAL_VAPOR') {
     const creator=app.get(JwtService).decode(tokens.advisorA.slice(7)).sub;
     const quote=await source.getRepository(Cotizacion).save({consecutivo:`H4-${randomBytes(8).toString('hex')}`,
-      cliente_id:clientId,tipo_servicio:tipo,estado:'APROBADA',scope_id:10,creador_id:creator});
+      cliente_id:operationalClientId,tipo_servicio:tipo,estado:'ACEPTADA_CLIENTE',scope_id:20,creador_id:creator});
     return request(app.getHttpServer()).post('/logistica/ordenes').set('Authorization',tokens.logistica)
-      .send({cotizacion_id:quote.id,fecha_programada:'2026-11-09',materiales:[{descripcion:'Material',referencia:'R1',lote:'L1',empaque:'BOLSA',cantidad:39,muestras_retencion:0,muestras_cliente:null,muestras_laboratorio:1}]}).expect(201);
+      .send({cotizacion_id:quote.id,orden_compra_cliente:'OC-SANDBOX',fecha_programada:'2026-11-09',materiales:[{descripcion:'Material',referencia:'R1',lote:'L1',empaque:'BOLSA',cantidad:39,muestras_retencion:0,muestras_cliente:null,muestras_laboratorio:1}]}).expect(201);
   }
 
   it('captures, edits and locks materials, then emits EtO with leap-day expiry and frozen quality evidence', async()=>{
     const http=app.getHttpServer();
     const created=await operationalOrder('INDUSTRIAL_ETO');
-    expect(created.body.materiales[0]).toMatchObject({lote:'L1',cantidad:39,muestras_retencion:0,muestras_cliente:null});
+    expect(created.body.materiales[0]).toMatchObject({lote:'L1',cantidad:'39.000',muestras_retencion:0,muestras_cliente:null});
     expect(created.body.metodo_esterilizacion).toBe('ETO');
-    await request(http).patch(`/logistica/ordenes/${created.body.id}/materiales`).set('Authorization',tokens.advisorA)
+    await request(http).patch(`/logistica/ordenes/${created.body.id}/materiales`).set('Authorization',tokens.advisorB)
       .send({version:created.body.version,materiales:[{descripcion:'No permitido',cantidad:1}]}).expect(403);
     const edited=await request(http).patch(`/logistica/ordenes/${created.body.id}/materiales`).set('Authorization',tokens.logistica)
       .send({version:created.body.version,materiales:[{descripcion:'Material recibido',cantidad:39,lote:'L2',muestras_retencion:0}]}).expect(200);
     await request(http).patch(`/logistica/ordenes/${created.body.id}/materiales`).set('Authorization',tokens.logistica)
       .send({version:created.body.version,materiales:[{descripcion:'Obsoleto',cantidad:1}]}).expect(409);
-    await request(http).put(`/logistica/ordenes/${created.body.id}/estado`).set('Authorization',tokens.logistica).send({estado:'EN_PLANTA'}).expect(200);
+    await receiveInPlant(edited.body as FixtureOrder);
     const cycle=await request(http).post('/planta/ciclos').set('Authorization',tokens.root).send({
-      orden_id:created.body.id,equipo:'E03',metodo:'ETO',temperatura:55,humedad:70,presion:-5,
+      orden_id:created.body.id,materiales_procesados:processedMaterials(edited.body as FixtureOrder),equipo:'E03',metodo:'ETO',temperatura:55,humedad:70,presion:-5,
       tiempo_exposicion:180,tiempo_aireacion:10,fecha_esterilizacion:'2024-02-29',control_biologico:'Negativo',control_quimico:'Cambio de color'}).expect(201);
     await request(http).patch(`/logistica/ordenes/${created.body.id}/materiales`).set('Authorization',tokens.logistica)
       .send({version:edited.body.version,materiales:[{descripcion:'Cambio posterior',cantidad:1}]}).expect(409);
@@ -894,8 +931,8 @@ describe('Cotizaciones pilot with real JWT, RBAC, repositories and MariaDB', () 
   it('uses independent vapor drying data and N/A for EtO, with rollback for rejected quality', async()=>{
     const http=app.getHttpServer();
     const created=await operationalOrder('INSTITUCIONAL_VAPOR');
-    await request(http).put(`/logistica/ordenes/${created.body.id}/estado`).set('Authorization',tokens.logistica).send({estado:'EN_PLANTA'}).expect(200);
-    const payload={orden_id:created.body.id,equipo:'V01',metodo:'VAPOR',temperatura:134,tiempo_exposicion:10,tiempo_secado:15,
+    await receiveInPlant(created.body as FixtureOrder);
+    const payload={orden_id:created.body.id,materiales_procesados:processedMaterials(created.body as FixtureOrder),equipo:'V01',metodo:'VAPOR',temperatura:134,tiempo_exposicion:10,tiempo_secado:15,
       fecha_esterilizacion:'2026-10-30',control_biologico:'Negativo',control_quimico:'Cambio de color'};
     await request(http).post('/planta/ciclos').set('Authorization',tokens.root).send({...payload,presion:-5}).expect(400);
     const cycle=await request(http).post('/planta/ciclos').set('Authorization',tokens.root).send(payload).expect(201);
@@ -925,9 +962,9 @@ describe('Cotizaciones pilot with real JWT, RBAC, repositories and MariaDB', () 
 
   it('persists explicit noncompliance and its selected alternative when rejecting a cycle',async()=>{
     const http=app.getHttpServer();const order=await operationalOrder('INDUSTRIAL_ETO');
-    await request(http).put(`/logistica/ordenes/${order.body.id}/estado`).set('Authorization',tokens.logistica).send({estado:'EN_PLANTA'}).expect(200);
+    await receiveInPlant(order.body as FixtureOrder);
     const cycle=await request(http).post('/planta/ciclos').set('Authorization',tokens.root).send({
-      orden_id:order.body.id,equipo:'E03',metodo:'ETO',temperatura:55,humedad:70,presion:-5,tiempo_exposicion:180,tiempo_aireacion:10,
+      orden_id:order.body.id,materiales_procesados:processedMaterials(order.body as FixtureOrder),equipo:'E03',metodo:'ETO',temperatura:55,humedad:70,presion:-5,tiempo_exposicion:180,tiempo_aireacion:10,
       fecha_esterilizacion:'2026-10-30',control_biologico:'Requiere revision',control_quimico:'Cambio'}).expect(201);
     const evaluations=[{parametro:'temperatura',criterio:'NO_CUMPLE',opcion:0}];
     await request(http).post('/calidad/rechazar').set('Authorization',tokens.calidad)
@@ -976,15 +1013,16 @@ describe('Cotizaciones pilot with real JWT, RBAC, repositories and MariaDB', () 
     try {
       const quote=await request(http).post('/cotizaciones').set('Authorization',tokens.advisorA)
         .send({cliente_id:clientId,tipo_servicio:'INDUSTRIAL_ETO',items:[{descripcion:'Servicio real de prueba',tipo_item:'SERVICIO',cantidad:1,valor_unitario:100,unidad:'servicio',precision_cantidad:0}]}).expect(201);
+      await approveQuote(quote.body.id, quote.body.version);
       const issued=await request(http).post(`/cotizaciones/${quote.body.id}/emitir`).set('Authorization',tokens.advisorA).expect(201);
       expect(issued.body.pdf_renderer_version).toBe('react-playwright-v3');
       expect(issued.body.snapshot_datos.sellos.icontec.sha256).toBe(createHash('sha256').update(bytes).digest('hex'));
       await writeFile(path.join(artifacts,'cotizacion.pdf'),files.get(issued.body.pdf_url)!);
       for(const tipo of ['INDUSTRIAL_ETO','INSTITUCIONAL_VAPOR'] as const){
         const order=await operationalOrder(tipo);
-        await request(http).put(`/logistica/ordenes/${order.body.id}/estado`).set('Authorization',tokens.logistica).send({estado:'EN_PLANTA'}).expect(200);
+        await receiveInPlant(order.body as FixtureOrder);
         const eto=tipo==='INDUSTRIAL_ETO';
-        const payload={orden_id:order.body.id,equipo:eto?'E03':'V01',metodo:eto?'ETO':'VAPOR',temperatura:eto?55:134,
+        const payload={orden_id:order.body.id,materiales_procesados:processedMaterials(order.body as FixtureOrder),equipo:eto?'E03':'V01',metodo:eto?'ETO':'VAPOR',temperatura:eto?55:134,
           fecha_esterilizacion:'2024-02-29',humedad:eto?70:null,presion:eto?-5:null,tiempo_aireacion:eto?10:null,
           tiempo_secado:eto?null:15,tiempo_exposicion:eto?180:10,control_biologico:'No se observa crecimiento',control_quimico:'Cambio de color'};
         const cycle=await request(http).post('/planta/ciclos').set('Authorization',tokens.root).send(payload).expect(201);

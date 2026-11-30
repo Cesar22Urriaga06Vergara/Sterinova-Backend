@@ -13,6 +13,7 @@ import { spawn } from 'node:child_process';
 import { DataSource } from 'typeorm';
 import { DATABASE_MIGRATIONS } from '../src/database/migration-registry.js';
 import { STERINOVA_ENTITIES } from '../src/database/entities.js';
+import { PERMISSION_CATALOG } from '../src/rbac/permission-catalog.js';
 
 describe('complete migration chain and backup restoration', () => {
   let admin: Connection;
@@ -77,10 +78,39 @@ describe('complete migration chain and backup restoration', () => {
         DATABASE_MIGRATIONS.length,
       );
       expect(await source.showMigrations()).toBe(false);
-      const count = await source.query(
-        'SELECT COUNT(*) AS total FROM rbac_permissions',
-      );
-      expect(Number(count[0].total)).toBe(46 + FUTURE_PERMISSIONS.length);
+      const rows: { code: string }[] = await source.query('SELECT code FROM rbac_permissions');
+      expect(rows.map(({ code }) => code)).toEqual(expect.arrayContaining(
+        PERMISSION_CATALOG.map(({ code }) => code),
+      ));
+    } finally {
+      await source.destroy();
+    }
+  }, 30_000);
+
+  it('transitions only active historical administrators without an assignment', async () => {
+    const bridgeName = 'BridgeLegacyUserAdministration1794398400000';
+    const bridge = DATABASE_MIGRATIONS.find(migration => migration.name === bridgeName)!;
+    const source = await (await database(
+      DATABASE_MIGRATIONS.filter(migration => Number(migration.name.slice(-13)) < 1794398400000),
+    )).initialize();
+    try {
+      await source.runMigrations();
+      await source.query(`INSERT INTO usuarios(id,nombre,email,password_hash,rol,activo) VALUES
+        (11,'Active','active@example.invalid','fixture','Admin',1),
+        (12,'Inactive','inactive@example.invalid','fixture','Admin',0),
+        (13,'Regular','regular@example.invalid','fixture','Comercial',1),
+        (14,'Existing','existing@example.invalid','fixture','Admin',1)`);
+      const [owner] = await source.query("SELECT id FROM rbac_roles WHERE code='superadmin'");
+      await source.query('CALL rbac_set_user_roles(?,?,NULL,0)', [
+        14, JSON.stringify([{ role_id: owner.id, scope_id: 1 }]),
+      ]);
+      source.migrations.push(new bridge());
+      await source.runMigrations();
+      expect(await source.query(`
+        SELECT a.user_id FROM rbac_user_role_assignments a
+        JOIN rbac_roles r ON r.id=a.role_id WHERE r.code='legacy_admin_transition'
+      `)).toEqual([{ user_id: 11 }]);
+      expect(await source.query('SELECT user_id FROM rbac_platform_owner')).toEqual([{ user_id: 14 }]);
     } finally {
       await source.destroy();
     }
@@ -88,12 +118,7 @@ describe('complete migration chain and backup restoration', () => {
 
   it('upgrades a populated phase-0 database without assigning profiles or changing legacy access', async () => {
     const source = await (
-      await database(DATABASE_MIGRATIONS.filter(migration => ![
-        'AddBackendRoleSchema1794312000000',
-        'SeedBackendRoles1794312001000',
-        'UnifyUserRoleAssignments1794312002000',
-        'BridgeLegacyUserAdministration1794398400000',
-      ].includes(migration.name)))
+      await database(DATABASE_MIGRATIONS.filter(migration => Number(migration.name.slice(-13)) < 1794312000000))
     ).initialize();
     try {
       await source.runMigrations();

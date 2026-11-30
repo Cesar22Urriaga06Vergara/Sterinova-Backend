@@ -9,11 +9,16 @@ describe('UsersService', () => {
     let excludedId: number | undefined;
     let queryBuilder: any;
     const repository = {
-      query: vi.fn(async () => [{is_admin:1}]),
+      query: vi.fn<(...args: unknown[]) => Promise<unknown[]>>(async () => [{is_admin:1}]),
       find: vi.fn(async () => users),
       findOne: vi.fn(async ({ where }: { where: Partial<User> }) =>
         users.find((user) => Object.entries(where).every(([key, value]) => user[key as keyof User] === value)) ?? null,
       ),
+      findOneByOrFail: vi.fn(async ({ id }: { id: number }) => {
+        const user = users.find((entry) => entry.id === id);
+        if (!user) throw new Error('Unexpected fixture id');
+        return user;
+      }),
       create: vi.fn((value: Partial<User>) => value),
       save: vi.fn(async (value: Partial<User>) => value),
       createQueryBuilder: vi.fn(() => queryBuilder),
@@ -123,8 +128,10 @@ describe('UsersService', () => {
   });
 
   it('creates a user atomically with role assignment and activation in one transaction', async () => {
-    const { service, repository, transaction } = createService();
-    repository.manager.query = vi.fn(async () => []);
+    const { service, repository, transaction } = createService([
+      { id: 7, nombre: 'Nuevo', email: 'nuevo@sterinova.co', activo: true, password_hash: 'fixture' },
+    ]);
+    repository.query.mockResolvedValueOnce([[{ user_id: 7 }], {}]);
 
     const result = await service.createWithAssignment(
       {
@@ -140,6 +147,12 @@ describe('UsersService', () => {
     );
 
     expect(result).toMatchObject({ nombre: 'Nuevo', email: 'nuevo@sterinova.co', activo: true });
-    expect(transaction).toHaveBeenCalledTimes(1);
+    const [statement, parameters] = repository.query.mock.calls[0] as [string, [string, number, number, number]];
+    expect(statement).toBe('CALL rbac_provision_user(?, ?, ?, ?)');
+    expect(parameters.slice(1)).toEqual([5, 2, 1]);
+    expect(JSON.parse(parameters[0])).toMatchObject({ email: 'nuevo@sterinova.co', password_hash: expect.stringMatching(/^\$2/) });
+    expect(parameters[0]).not.toContain('ClaveSegura123!');
+    expect(result).not.toHaveProperty('password_hash');
+    expect(transaction).not.toHaveBeenCalled();
   });
 });

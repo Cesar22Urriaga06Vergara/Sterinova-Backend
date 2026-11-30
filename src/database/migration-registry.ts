@@ -1,6 +1,8 @@
 import { RemoveLegacyUserRole1794484800000 } from './migrations/1794484800000-RemoveLegacyUserRole.js';
 import { EnforceOrderDriverScope1796800000000 } from './migrations/1796800000000-EnforceOrderDriverScope.js';
 import { EnforceOrderCycleScope1796900000000 } from './migrations/1796900000000-EnforceOrderCycleScope.js';
+import { AddCertificateMailCapture1797000000000 } from './migrations/1797000000000-AddCertificateMailCapture.js';
+import { ProvisionUserWithRoles1797100000000 } from './migrations/1797100000000-ProvisionUserWithRoles.js';
 import { AddBackendRoleSchema1794312000000 } from './migrations/1794312000000-AddBackendRoleSchema.js';
 import { BridgeLegacyUserAdministration1794398400000 } from './migrations/1794398400000-BridgeLegacyUserAdministration.js';
 import { UnifyUserRoleAssignments1794312002000 } from './migrations/1794312002000-UnifyUserRoleAssignments.js';
@@ -103,4 +105,6 @@ export const DATABASE_MIGRATIONS = [
   AddClienteActivo1796700000000,
   EnforceOrderDriverScope1796800000000,
   EnforceOrderCycleScope1796900000000,
+  AddCertificateMailCapture1797000000000,
+  ProvisionUserWithRoles1797100000000,
 ];

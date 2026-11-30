@@ -2873,6 +2873,109 @@
         "x-required-permission": "certificados.descargar"
       }
     },
+    "/certificados/{id}/correo/captura": {
+      "get": {
+        "operationId": "CertificadoCorreoController_status",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstadoCapturaDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Certificado no encontrado"
+          },
+          "503": {
+            "description": "Buzón local deshabilitado"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Consultar el estado de la captura de correo del certificado",
+        "tags": [
+          "Certificados"
+        ],
+        "x-required-permission": "certificados.descargar"
+      },
+      "post": {
+        "operationId": "CertificadoCorreoController_capture",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmarCapturaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstadoCapturaDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Confirmación inválida"
+          },
+          "404": {
+            "description": "Certificado no encontrado"
+          },
+          "409": {
+            "description": "Certificado no elegible o intentos agotados"
+          },
+          "429": {
+            "description": "Límite de solicitudes excedido"
+          },
+          "503": {
+            "description": "Buzón local deshabilitado"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Capturar un correo de prueba de certificado en el buzón local",
+        "tags": [
+          "Certificados"
+        ],
+        "x-required-permission": "certificados.descargar"
+      }
+    },
     "/calidad/pendientes": {
       "get": {
         "operationId": "CalidadController_findPendientes",
@@ -4706,6 +4809,49 @@
         "required": [
           "motivo",
           "password"
+        ]
+      },
+      "EstadoCapturaDto": {
+        "type": "object",
+        "properties": {
+          "certificado_id": {
+            "type": "number"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "PENDIENTE",
+              "CAPTURADO",
+              "FALLIDO"
+            ]
+          },
+          "intentos": {
+            "type": "number"
+          },
+          "error_codigo": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "certificado_id",
+          "estado",
+          "intentos",
+          "error_codigo"
+        ]
+      },
+      "ConfirmarCapturaDto": {
+        "type": "object",
+        "properties": {
+          "confirmado": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "confirmado"
         ]
       },
       "EvaluacionParametroDto": {

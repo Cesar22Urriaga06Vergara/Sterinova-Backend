@@ -3,9 +3,10 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { QueryFailedError, Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import { User } from './entities/user.entity.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
@@ -166,33 +167,36 @@ export class UsersService {
   async createWithAssignment(
     createUserDto: CreateUserDto,
     assignment: { role_id: number; scope_id: number },
-    _actorId: number,
+    actorId: number,
   ): Promise<PublicUser> {
-    return this.usersRepository.manager.transaction(async (manager) => {
-      const repo = manager.getRepository(User);
-      const email = createUserDto.email.trim().toLowerCase();
-      if (await repo.findOne({ where: { email } })) {
-        throw new ConflictException('Ya existe un usuario con ese correo');
-      }
-      const password_hash = await bcrypt.hash(createUserDto.password, 10);
-      const user = repo.create({
-        nombre: createUserDto.nombre.trim(),
-        apellido: createUserDto.apellido?.trim() || null,
-        email,
-        email_contacto: createUserDto.email_contacto?.trim().toLowerCase() || null,
-        cargo: createUserDto.cargo?.trim() || null,
-        celular: createUserDto.celular?.trim() || null,
-        password_hash,
-        password_version: 1,
-        activo: false,
-      });
-      const saved = await repo.save(user);
-      await manager.query(
-        `INSERT INTO rbac_user_role_assignments (user_id, role_id, scope_id, active) VALUES (?, ?, ?, 1)`,
-        [saved.id, assignment.role_id, assignment.scope_id],
-      );
-      saved.activo = true;
-      return toPublicUser(await repo.save(saved));
+    const identity = JSON.stringify({
+      nombre: createUserDto.nombre.trim(),
+      apellido: createUserDto.apellido?.trim() || null,
+      email: createUserDto.email.trim().toLowerCase(),
+      email_contacto: createUserDto.email_contacto?.trim().toLowerCase() || null,
+      cargo: createUserDto.cargo?.trim() || null,
+      celular: createUserDto.celular?.trim() || null,
+      password_hash: await bcrypt.hash(createUserDto.password, 10),
     });
+    try {
+      const [rows]: [{ user_id: number }[]] = await this.usersRepository.query(
+        'CALL rbac_provision_user(?, ?, ?, ?)',
+        [identity, assignment.role_id, assignment.scope_id, actorId],
+      );
+      const id = rows?.[0]?.user_id;
+      if (!Number.isSafeInteger(id) || id < 1) throw new ServiceUnavailableException('No se pudo confirmar el alta');
+      return toPublicUser(await this.usersRepository.findOneByOrFail({ id }));
+    } catch (error) {
+      if (isDuplicateEmail(error)) throw new ConflictException('Ya existe un usuario con ese correo');
+      if (error instanceof QueryFailedError && isRolePolicyError(error.driverError))
+        throw new ConflictException('El perfil o ámbito no permite completar el alta');
+      // QueryFailedError may contain the hashed password and identity fields.
+      throw new ServiceUnavailableException('No se pudo confirmar el alta');
+    }
   }
+}
+
+function isRolePolicyError(error: unknown): boolean {
+  return typeof error === 'object' && error !== null &&
+    'code' in error && error.code === 'ER_SIGNAL_EXCEPTION';
 }

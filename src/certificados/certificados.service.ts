@@ -106,7 +106,7 @@ const CERTIFICATE_SELECT = {
  * El certificado no duplica ámbito: se autoriza por el ciclo que lo originó.
  * Registros sin ámbito, o con un ámbito no concedido, quedan denegados.
  */
-function certificateWhere(
+export function certificateWhere(
   access: PermissionContext,
   id?: number,
 ): FindOptionsWhere<CertificadoEsterilizacion>[] {
