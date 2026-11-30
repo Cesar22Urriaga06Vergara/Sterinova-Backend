@@ -1,0 +1,20 @@
+[Unit]
+Description=Respaldo diario cifrado de Sterinova
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=sterinova-backup
+Group=sterinova-backup
+WorkingDirectory=/opt/sterinova-backend
+Environment=BACKUP_WORK_DIR=/var/lib/sterinova-backup
+EnvironmentFile=/etc/sterinova/backup.env
+StateDirectory=sterinova-backup
+ExecStart=/usr/bin/node /opt/sterinova-backend/scripts/ops/backup.mjs
+TimeoutStartSec=30min
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict

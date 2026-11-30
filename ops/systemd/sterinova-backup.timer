@@ -1,0 +1,10 @@
+[Unit]
+Description=Programación diaria de respaldo de Sterinova
+
+[Timer]
+OnCalendar=*-*-* 02:00:00 America/Bogota
+Persistent=true
+Unit=sterinova-backup.service
+
+[Install]
+WantedBy=timers.target

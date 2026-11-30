@@ -1,0 +1,21 @@
+name: Availability
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    if: vars.AVAILABILITY_MONITOR_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      API_MONITOR_ORIGIN: ${{ vars.API_MONITOR_ORIGIN }}
+      FRONTEND_MONITOR_ORIGIN: ${{ vars.FRONTEND_MONITOR_ORIGIN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: node scripts/ops/probe.mjs

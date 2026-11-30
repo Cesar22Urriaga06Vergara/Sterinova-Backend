@@ -1,0 +1,24 @@
+groups:
+  - name: sterinova
+    interval: 1m
+    rules:
+      - alert: SterinovaApiErrors
+        expr: 'sum(count_over_time({job="sterinova-backend"} | json status="res.statusCode" | __error__="" | status=~"5[0-9][0-9]" [5m])) >= 5'
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Sterinova API: al menos cinco respuestas 5xx en cinco minutos'
+      - alert: SterinovaBackupFailed
+        expr: 'sum(count_over_time({job="sterinova-backup"} |= "Falló el respaldo diario" [15m])) > 0'
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Falló la tarea de copia diaria'
+      - alert: SterinovaBackupMissing
+        expr: 'absent_over_time({job="sterinova-backup"} |= "Respaldo cifrado publicado" [26h])'
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'No se registró una copia diaria correcta en 26 horas'
